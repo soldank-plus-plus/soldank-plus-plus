@@ -118,7 +118,7 @@ public:
           event &&
           (*event == NetworkEvent::SpawnSoldier || *event == NetworkEvent::ProjectileSpawn ||
            *event == NetworkEvent::ProjectilePhysics || *event == NetworkEvent::HitSoldier ||
-           *event == NetworkEvent::KillSoldier || *event == NetworkEvent::ItemState ||
+           *event == NetworkEvent::KillSoldier ||
            *event == NetworkEvent::MatchState);
         if (reliable) {
             player_poll_group_->SendReliableNetworkMessageToAll(network_message);

@@ -26,6 +26,7 @@ export enum class ParseError : unsigned short
     BufferTooBig,
     InvalidString,
     InvalidNetworkEvent,
+    InvalidSnapshotCounts,
 };
 
 export class NetworkMessage

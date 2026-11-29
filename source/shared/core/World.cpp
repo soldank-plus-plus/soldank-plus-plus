@@ -217,8 +217,7 @@ public:
                 should_spawn_projectile = pre_projectile_spawn_callback_(bullet_params);
             }
 
-            if (should_spawn_projectile) {
-                state_manager_->CreateProjectile(bullet_params);
+            if (should_spawn_projectile && state_manager_->CreateProjectile(bullet_params)) {
                 pending_simulation_events_.push_back(ProjectileSpawnedEvent{
                   .bullet_params = bullet_params,
                 });

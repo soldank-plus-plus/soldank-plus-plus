@@ -69,6 +69,7 @@ struct ClientNetworkState
     bool draw_server_pov_client_pos;
 
     std::optional<std::int64_t> server_tick_offset;
+    std::optional<std::uint32_t> latest_world_snapshot_tick;
     std::uint32_t target_input_delay_ticks = 5;
     std::uint32_t active_input_delay_ticks = 0;
     std::uint32_t input_timeline_resync_count = 0;

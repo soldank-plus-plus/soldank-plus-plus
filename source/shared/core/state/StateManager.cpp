@@ -221,7 +221,7 @@ public:
     std::size_t GetSoldiersCount() const;
 
     void EnqueueNewProjectile(const BulletParams& bullet_params);
-    void CreateProjectile(const BulletParams& bullet_params);
+    Bullet* CreateProjectile(const BulletParams& bullet_params);
     BulletParams PrepareProjectile(BulletParams params)
     {
         if (params.id == 0) {
@@ -936,9 +936,8 @@ void StateManager::EnqueueNewProjectile(const BulletParams& bullet_params)
     bullet_emitter_.push_back(PrepareProjectile(bullet_params));
 }
 
-void StateManager::CreateProjectile(const BulletParams& bullet_params)
+Bullet* StateManager::CreateProjectile(const BulletParams& bullet_params)
 {
-    bool is_bullet_created = false;
     for (auto& bullet : state_.bullets) {
         if (bullet.active) {
             continue;
@@ -947,15 +946,11 @@ void StateManager::CreateProjectile(const BulletParams& bullet_params)
         bullet = PrepareProjectile(bullet_params);
         RecordProjectileEvent(
           MakeProjectileEvent(ProjectileEventKind::ProjectileSpawned, bullet, GetGameTick()));
-        bullet.active = true;
-        is_bullet_created = true;
-
-        break;
+        return &bullet;
     }
 
-    if (!is_bullet_created) {
-        spdlog::warn("Could not create a new projectile because the limit is exceeded");
-    }
+    spdlog::warn("Could not create a new projectile because the limit is exceeded");
+    return nullptr;
 }
 
 const std::vector<BulletParams>& StateManager::GetBulletEmitter() const

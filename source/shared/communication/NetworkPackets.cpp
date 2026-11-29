@@ -200,6 +200,7 @@ struct ProjectileSpawnPacket
     std::uint8_t owner_id;
     float push{};
     std::uint16_t owner_ping_ticks{};
+    std::uint32_t owner_generation{};
     std::uint32_t seed{};
     unsigned int spawn_tick{};
     bool derived{};

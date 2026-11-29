@@ -1,9 +1,8 @@
 module;
 
 #include <cstdint>
-#include <memory>
 #include <span>
-#include <array>
+#include <variant>
 #include <algorithm>
 #include <optional>
 
@@ -17,13 +16,13 @@ import Shared.Core.Entities.WeaponParametersFactory;
 import Shared.Core.State.StateManager;
 import Shared.Core.Simulation.SimulationEventSink;
 import Shared.Core.Simulation.SimulationEvents;
-import Shared.Core.Utility.VisitHelper;
 import Shared.Networking.NetworkEvent;
 import Shared.Networking.NetworkMessage;
 import Shared.Networking.NetworkPackets;
 import Shared.Networking.GameModeProtocol;
 import Shared.Core.GameModes.GameModeRuntime;
 import Shared.Networking.ProtocolConversions;
+import Shared.Networking.WorldSnapshot;
 
 export namespace Soldank
 {
@@ -49,6 +48,8 @@ public:
             last_match_epoch_ = mode->GetState().epoch;
             last_match_revision_ = mode->GetState().revision;
         }
+        WorldSnapshot snapshot;
+        snapshot.server_tick = state_manager.GetGameTick();
         state_manager.ForEachSoldier([&](const auto& soldier) {
             SoldierStatePacket packet{
                 .server_tick = state_manager.GetGameTick(),
@@ -115,15 +116,10 @@ public:
             packet.vest = soldier.vest;
             packet.dead_meat = soldier.dead_meat;
             packet.ticks_to_respawn = soldier.ticks_to_respawn;
-            network_host_.SendNetworkMessageToAll({ NetworkEvent::SoldierState, packet });
+            snapshot.soldiers.push_back(packet);
         });
-        std::array<ItemStatePacket, 128> items{};
-        for (std::size_t id = 0; id < items.size(); ++id) {
-            items.at(id).id = static_cast<std::uint8_t>(id);
-            items.at(id).server_tick = state_manager.GetGameTick();
-        }
         state_manager.ForEachItem([&](const auto& item) {
-            auto& packet = items.at(item.id);
+            ItemStatePacket packet{ .server_tick = snapshot.server_tick, .id = item.id };
             packet.active = item.active;
             packet.style = item.style;
             packet.owner = item.owner;
@@ -142,42 +138,26 @@ public:
                 const auto old = item.skeleton->GetOldPos(i + 1);
                 packet.particles.at(i) = { pos.x, pos.y, old.x, old.y };
             }
+            snapshot.items.push_back(packet);
         });
-        for (std::size_t id = 0; id < items.size(); ++id) {
-            auto& previous = last_items_.at(id);
-            if (!items.at(id).active && !previous.active) {
-                continue;
-            }
-            previous.server_tick = items.at(id).server_tick;
-            if (items.at(id) != previous || state_manager.GetGameTick() % 60U == 0) {
-                network_host_.SendNetworkMessageToAll({ NetworkEvent::ItemState, items.at(id) });
-                previous = items.at(id);
-            }
-        }
+        network_host_.SendNetworkMessageToAll(EncodeWorldSnapshot(snapshot));
     }
 
     void OnSimulationEvents(std::span<const SimulationEvent> events) override
     {
         for (const auto& event : events) {
-            std::visit(VisitOverload{
-                         [&](const ProjectileSpawnedEvent& projectile_spawned_event) {
-                             auto packet = ProtocolConversions::ToProjectileSpawnPacket(
-                               projectile_spawned_event.bullet_params.id, projectile_spawned_event);
-                             network_host_.SendNetworkMessageToAll(
-                               { NetworkEvent::ProjectileSpawn, packet });
-                         },
-                         [](const SoldierSpawnedEvent& /*event*/) {},
-                         [](const SoldierKilledEvent& /*event*/) {},
-                         [](const ItemPickedUpEvent& /*event*/) {},
-                       },
-                       event);
+            if (const auto* spawn = std::get_if<ProjectileSpawnedEvent>(&event)) {
+                network_host_.SendNetworkMessageToAll(
+                  { NetworkEvent::ProjectileSpawn,
+                    ProtocolConversions::ToProjectileSpawnPacket(spawn->bullet_params.id,
+                                                                 *spawn) });
+            }
         }
     }
 
 private:
     std::optional<std::uint32_t> last_match_epoch_;
     std::uint32_t last_match_revision_{};
-    std::array<ItemStatePacket, 128> last_items_{};
     IServerNetworkHost& network_host_;
     const PlayerSessionManager& player_session_manager_;
 };

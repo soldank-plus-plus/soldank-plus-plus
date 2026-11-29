@@ -16,6 +16,7 @@ import Shared.Core.Entities.WeaponParametersFactory;
 import Shared.Core.Types.WeaponType;
 import Shared.Core.Physics.Bullets.BulletEvents;
 import Shared.Core.Physics.Bullets.BulletTypes;
+import Shared.Core.Utility.SerialNumber;
 import Shared.Networking.NetworkPackets;
 import Shared.Networking.NetworkEvent;
 import Shared.Networking.NetworkEventDispatcher;
@@ -59,7 +60,9 @@ private:
                     soldier.skeleton->SetOldPos(packet.particle_id,
                                                 soldier.skeleton->GetOldPos(packet.particle_id) -
                                                   impulse);
-                } else if (packet.kind == ProjectileEventKind::WorldItemSpawnedFromProjectile) {
+                } else if (packet.kind == ProjectileEventKind::WorldItemSpawnedFromProjectile &&
+                           (!soldier.latest_authoritative_tick ||
+                            IsSerialNumberNewer(packet.tick, *soldier.latest_authoritative_tick))) {
                     soldier.GetActiveWeapon() =
                       WeaponParametersFactory::GetParameters(WeaponType::NoWeapon, false);
                 }
@@ -192,8 +195,12 @@ private:
     {
         const glm::vec2 impulse{ packet.impulse_x, packet.impulse_y };
         ApplyProjectileEffect(packet);
+        const auto snapshot_tick = client_state_->network.latest_world_snapshot_tick;
+        if (!snapshot_tick || IsSerialNumberNewer(packet.tick, *snapshot_tick)) {
+            ApplyItemEffect(packet, impulse);
+        }
+        // Scheduled pushes may apply after the latest snapshot. Ragdoll impulses are visual.
         ApplySoldierEffect(packet, impulse);
-        ApplyItemEffect(packet, impulse);
         const auto event = DecodeEvent(packet);
         world_->GetPhysicsEvents().projectile_event.Notify(event);
         return NetworkEventHandlerResult::Success;

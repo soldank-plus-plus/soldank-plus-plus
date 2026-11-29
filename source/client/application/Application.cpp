@@ -51,13 +51,12 @@ import Networking.ChatNetworkEventHandler;
 import Chat.Model;
 import Shared.Networking.DeliveryMode;
 import Networking.PlayerLeaveNetworkEventHandler;
-import Networking.ProjectileSpawnNetworkEventHandler;
 import Networking.ProjectilePhysicsNetworkEventHandler;
-import Networking.ItemStateNetworkEventHandler;
+import Networking.ProjectileSpawnNetworkEventHandler;
 import Networking.PolygonEffectNetworkEventHandler;
 import Gameplay.PolygonPresentationEventRouter;
 import Networking.SoldierInfoNetworkEventHandler;
-import Networking.SoldierStateNetworkEventHandler;
+import Networking.WorldSnapshotNetworkEventHandler;
 import Networking.SpawnSoldierNetworkEventHandler;
 import Networking.MatchStateNetworkEventHandler;
 import Networking.KillSoldierNetworkEventHandler;
@@ -270,12 +269,11 @@ Application::Application(const std::vector<const char*>& cli_parameters)
             std::make_shared<PingCheckNetworkEventHandler>(client_state_),
             std::make_shared<ChatNetworkEventHandler>(client_state_),
             std::make_shared<PlayerLeaveNetworkEventHandler>(world_),
-            std::make_shared<ProjectileSpawnNetworkEventHandler>(world_),
             std::make_shared<ProjectilePhysicsNetworkEventHandler>(world_, client_state_),
-            std::make_shared<ItemStateNetworkEventHandler>(world_),
+            std::make_shared<ProjectileSpawnNetworkEventHandler>(world_, client_state_),
             std::make_shared<PolygonEffectNetworkEventHandler>(world_),
             std::make_shared<SoldierInfoNetworkEventHandler>(world_, client_state_),
-            std::make_shared<SoldierStateNetworkEventHandler>(world_, client_state_),
+            std::make_shared<WorldSnapshotNetworkEventHandler>(world_, client_state_),
             std::make_shared<SpawnSoldierNetworkEventHandler>(world_),
             std::make_shared<MatchStateNetworkEventHandler>(world_),
             std::make_shared<KillSoldierNetworkEventHandler>(world_),

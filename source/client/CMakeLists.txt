@@ -119,6 +119,7 @@ set(client_lib_modules
     networking/event_handlers/ProjectilePhysicsNetworkEventHandler.cpp
     networking/event_handlers/SoldierInfoNetworkEventHandler.cpp
     networking/event_handlers/SoldierStateNetworkEventHandler.cpp
+    networking/event_handlers/WorldSnapshotNetworkEventHandler.cpp
     networking/event_handlers/SpawnSoldierNetworkEventHandler.cpp
 
     runtime/ClientRuntime.cpp

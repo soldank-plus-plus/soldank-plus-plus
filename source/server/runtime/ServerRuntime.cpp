@@ -76,7 +76,7 @@ public:
                       .player_inputs = player_inputs,
                       .commands = simulation_commands,
                   };
-                  WorldTickResult result = world_->Tick(input);
+                  const auto result = world_->Tick(input);
                   for (const auto& player_input : player_inputs) {
                       player_session_manager_.MarkInputApplied(player_input.soldier_id,
                                                                player_input.input_sequence_id);

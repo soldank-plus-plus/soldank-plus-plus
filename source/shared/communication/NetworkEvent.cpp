@@ -22,6 +22,7 @@ enum class NetworkEvent : unsigned int
     PolygonEffect,
     ChatSendRequest,
     ChatSendResult,
-    EmoteRequest
+    EmoteRequest,
+    WorldSnapshot
 };
 } // namespace Soldank

@@ -132,6 +132,7 @@ set(soldank_protocol_modules
     communication/NetworkPackets.cpp
     communication/PingTimer.cpp
     communication/ProtocolConversions.cpp
+    communication/WorldSnapshot.cpp
     communication/GameModeProtocol.cpp
     communication/ChatProtocol.cpp
     communication/ClientHello.cpp

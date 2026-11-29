@@ -27,10 +27,7 @@ public:
     {
     }
 
-protected:
-    NetworkEvent GetTargetNetworkEvent() const override { return NetworkEvent::ItemState; }
-    NetworkEventHandlerResult HandleNetworkMessageImpl(unsigned int /*sender*/,
-                                                       ItemStatePacket packet) override
+    NetworkEventHandlerResult ApplyState(const ItemStatePacket& packet)
     {
         if (packet.id >= latest_ticks_.size() ||
             (packet.active && (packet.style < ItemType::AlphaFlag || packet.style > ItemType::M2 ||
@@ -95,6 +92,14 @@ protected:
     }
 
 private:
+    NetworkEvent GetTargetNetworkEvent() const override { return NetworkEvent::ItemState; }
+
+    NetworkEventHandlerResult HandleNetworkMessageImpl(unsigned int /*sender*/,
+                                                       ItemStatePacket packet) override
+    {
+        return ApplyState(packet);
+    }
+
     std::shared_ptr<IWorld> world_;
     std::array<std::optional<std::uint32_t>, 128> latest_ticks_{};
 };

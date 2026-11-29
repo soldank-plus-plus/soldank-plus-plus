@@ -50,6 +50,9 @@ private:
         });
         physics_events.projectile_event.AddObserver([game_server](
                                                       const ProjectilePhysicsEvent& event) {
+            if (event.kind == ProjectileEventKind::ProjectileSpawned) {
+                return;
+            }
             const ProjectilePhysicsPacket packet{
                 .kind = event.kind,
                 .projectile_id = event.projectile_id,

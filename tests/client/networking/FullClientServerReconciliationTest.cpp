@@ -14,6 +14,8 @@ import Networking.EventHandlers.EmoteRequestNetworkEventHandler;
 import Networking.IGameServer;
 import Networking.CoreEventsConnectionNotifier;
 import Networking.ProjectilePhysicsNetworkEventHandler;
+import Networking.ProjectileSpawnNetworkEventHandler;
+import Shared.Core.Simulation.SimulationEvents;
 import Networking.PolygonEffectNetworkEventHandler;
 import Shared.Core.Entities.Bullet;
 import Shared.Core.Physics.Bullets.BulletLagCompensation;
@@ -25,7 +27,7 @@ import Networking.INetworkingClient;
 import Networking.InputApplicationTimeline;
 import Networking.NetworkClientSession;
 import Networking.SoldierStateNetworkEventHandler;
-import Networking.ProjectileSpawnNetworkEventHandler;
+import Networking.WorldSnapshotNetworkEventHandler;
 import Networking.ItemStateNetworkEventHandler;
 import Networking.HitSoldierNetworkEventHandler;
 import Shared.Core.Entities.Weapon;
@@ -60,6 +62,7 @@ import Shared.Networking.NetworkEventDispatcher;
 import Shared.Networking.NetworkMessage;
 import Shared.Networking.NetworkPackets;
 import Shared.Networking.ProtocolConversions;
+import Shared.Networking.WorldSnapshot;
 
 import Testing.Framework.Shared.MapBuilder;
 
@@ -393,7 +396,7 @@ TEST(FullClientServerReconciliationTest,
       });
     auto client_dispatcher =
       std::make_shared<NetworkEventDispatcher>(std::vector<std::shared_ptr<INetworkEventHandler>>{
-        std::make_shared<SoldierStateNetworkEventHandler>(client_world, client_state),
+        std::make_shared<WorldSnapshotNetworkEventHandler>(client_world, client_state),
       });
 
     NetworkClientSession client_session(
@@ -548,11 +551,11 @@ TEST(FullClientServerReconciliationTest,
       });
     auto first_client_dispatcher =
       std::make_shared<NetworkEventDispatcher>(std::vector<std::shared_ptr<INetworkEventHandler>>{
-        std::make_shared<SoldierStateNetworkEventHandler>(first_client_world, first_client_state),
+        std::make_shared<WorldSnapshotNetworkEventHandler>(first_client_world, first_client_state),
       });
     auto second_client_dispatcher =
       std::make_shared<NetworkEventDispatcher>(std::vector<std::shared_ptr<INetworkEventHandler>>{
-        std::make_shared<SoldierStateNetworkEventHandler>(second_client_world, second_client_state),
+        std::make_shared<WorldSnapshotNetworkEventHandler>(second_client_world, second_client_state),
       });
 
     NetworkClientSession first_client_session(
@@ -716,7 +719,7 @@ TEST(FullClientServerReconciliationTest, ProjectilePushesConvergeUnderChangingLa
         std::make_shared<SoldierInputNetworkEventHandler>(server, sessions, queues) });
     auto client_dispatcher =
       std::make_shared<NetworkEventDispatcher>(std::vector<std::shared_ptr<INetworkEventHandler>>{
-        std::make_shared<SoldierStateNetworkEventHandler>(client_world, client_state),
+        std::make_shared<WorldSnapshotNetworkEventHandler>(client_world, client_state),
         std::make_shared<PolygonEffectNetworkEventHandler>(client_world),
         std::make_shared<ProjectilePhysicsNetworkEventHandler>(client_world, client_state) });
     CoreEventsConnectionNotifier::ObserveAll(
@@ -866,11 +869,10 @@ TEST(FullClientServerReconciliationTest, WeaponAmmoAndReloadConvergeUnderChangin
         std::make_shared<SoldierInputNetworkEventHandler>(server, sessions, queues) });
     auto client_dispatcher =
       std::make_shared<NetworkEventDispatcher>(std::vector<std::shared_ptr<INetworkEventHandler>>{
-        std::make_shared<SoldierStateNetworkEventHandler>(client_world, client_state),
+        std::make_shared<WorldSnapshotNetworkEventHandler>(client_world, client_state),
         std::make_shared<PolygonEffectNetworkEventHandler>(client_world),
         std::make_shared<ProjectilePhysicsNetworkEventHandler>(client_world, client_state),
-        std::make_shared<ProjectileSpawnNetworkEventHandler>(client_world),
-        std::make_shared<ItemStateNetworkEventHandler>(client_world) });
+        std::make_shared<ProjectileSpawnNetworkEventHandler>(client_world, client_state) });
     CoreEventsConnectionNotifier::ObserveAll(
       bridge.get(), server_world->GetWorldEvents(), server_world->GetPhysicsEvents());
     NetworkClientSession client_session(*endpoint, client_dispatcher, *client_world, *client_state);
@@ -919,6 +921,123 @@ TEST(FullClientServerReconciliationTest, WeaponAmmoAndReloadConvergeUnderChangin
     EXPECT_LE(glm::distance(client_world->GetSoldier(PLAYER_ID).particle.GetVelocity(),
                             server_world->GetSoldier(PLAYER_ID).particle.GetVelocity()),
               0.15F);
+}
+
+TEST(FullClientServerReconciliationTest, OneSnapshotReplicatesSoldiersAndItemsWithEventDrivenProjectiles)
+{
+    class CapturingNetworkHost final : public IServerNetworkHost
+    {
+    public:
+        void Update() override {}
+        void SendNetworkMessage(unsigned int, const NetworkMessage&) override {}
+        void SendNetworkMessageToAll(const NetworkMessage& message) override
+        {
+            broadcasts.push_back(message);
+        }
+        unsigned int GetSoldierIdFromConnectionId(unsigned int) override { return 0; }
+
+        std::vector<NetworkMessage> broadcasts;
+    } host;
+    PlayerSessionManager sessions;
+    ReplicationService replication(host, sessions);
+    auto server = std::make_shared<World>();
+    auto client = std::make_shared<World>();
+    auto client_state = std::make_shared<ClientState>();
+    for (const auto id : { 1U, 2U }) {
+        server->CreateSoldier(id);
+        server->SpawnSoldier(id, glm::vec2{ static_cast<float>(id) * 10.0F, 20.0F });
+        client->CreateSoldier(id);
+        client->SpawnSoldier(id, glm::vec2{});
+    }
+    auto server_state = server->GetStateManager();
+    auto client_world_state = client->GetStateManager();
+    client_world_state->SetAuthoritativeProjectiles(false);
+    server_state->SetGameTick(10);
+    const auto projectile = server_state->PrepareProjectile({
+      .weapon = WeaponType::DesertEagles,
+      .position = { 10.0F, 20.0F },
+      .velocity = { 3.0F, 1.0F },
+      .timeout = 20,
+      .hit_multiply = 1.0F,
+      .team = TeamType::None,
+      .owner_id = 1,
+    });
+    ASSERT_NE(server_state->CreateProjectile(projectile), nullptr);
+    const auto item_id =
+      server_state->CreateItem({ 50.0F, 60.0F }, 255, ItemType::AlphaFlag).id;
+
+    const ConnectionMetadata sender{ .connection_id = 0, .send_message_to_connection = {} };
+    NetworkEventDispatcher dispatcher(
+      { std::make_shared<WorldSnapshotNetworkEventHandler>(client, client_state),
+        std::make_shared<ProjectileSpawnNetworkEventHandler>(client, client_state),
+        std::make_shared<ProjectilePhysicsNetworkEventHandler>(client, client_state) });
+    replication.BroadcastTick(*server_state);
+    ASSERT_EQ(host.broadcasts.size(), 1U);
+    const auto& first_snapshot = host.broadcasts.front();
+    const auto decoded = DecodeWorldSnapshot(first_snapshot);
+    ASSERT_TRUE(decoded.has_value());
+    EXPECT_EQ((*decoded).server_tick, 10U);
+    EXPECT_EQ((*decoded).soldiers.size(), 2U);
+    EXPECT_EQ((*decoded).items.size(), 1U);
+
+    NetworkMessage truncated(first_snapshot.GetData().first(first_snapshot.GetData().size() - 1));
+    EXPECT_EQ(dispatcher.ProcessNetworkMessage(sender, truncated).first,
+              NetworkEventDispatchResult::ParseError);
+    EXPECT_EQ(client_world_state->GetBulletsCount(), 0U);
+    ASSERT_EQ(dispatcher.ProcessNetworkMessage(sender, first_snapshot).first,
+              NetworkEventDispatchResult::Success);
+    for (const auto id : { 1U, 2U }) {
+        EXPECT_EQ(client->GetSoldier(id).particle.position, server->GetSoldier(id).particle.position);
+    }
+    EXPECT_EQ(client_world_state->GetBulletsCount(), 0U);
+    std::vector<std::uint8_t> items;
+    client_world_state->ForEachItem([&](const Item& item) { items.push_back(item.id); });
+    EXPECT_EQ(items, (std::vector{ item_id }));
+
+    const std::vector<SimulationEvent> events{ ProjectileSpawnedEvent{ projectile } };
+    replication.OnSimulationEvents(events);
+    ASSERT_EQ(host.broadcasts.size(), 2U);
+    EXPECT_EQ(*host.broadcasts.back().GetNetworkEvent(), NetworkEvent::ProjectileSpawn);
+
+    // Lose one snapshot and deliver the reliable spawn two ticks late.
+    server_state->SetGameTick(11);
+    server_state->RemoveItem(item_id);
+    replication.BroadcastTick(*server_state);
+    server_state->SetGameTick(12);
+    replication.BroadcastTick(*server_state);
+    ASSERT_EQ(host.broadcasts.size(), 4U);
+    ASSERT_EQ(dispatcher.ProcessNetworkMessage(sender, host.broadcasts.back()).first,
+              NetworkEventDispatchResult::Success);
+    ASSERT_EQ(dispatcher.ProcessNetworkMessage(sender, host.broadcasts.front()).first,
+              NetworkEventDispatchResult::Success);
+    items.clear();
+    client_world_state->ForEachItem([&](const Item& item) { items.push_back(item.id); });
+    EXPECT_TRUE(items.empty());
+
+    ASSERT_EQ(dispatcher.ProcessNetworkMessage(sender, host.broadcasts.at(1)).first,
+              NetworkEventDispatchResult::Success);
+    ASSERT_EQ(client_world_state->GetBulletsCount(), 1U);
+    client_world_state->ForEachBullet([](const Bullet& bullet) {
+        EXPECT_NEAR(bullet.particle.position.x, 15.97F, 0.001F);
+        EXPECT_EQ(bullet.initial_position, (glm::vec2{ 10.0F, 20.0F }));
+        EXPECT_EQ(bullet.timeout, 18);
+    });
+
+    server_state->SetGameTick(13);
+    replication.BroadcastTick(*server_state);
+    ASSERT_EQ(host.broadcasts.size(), 5U);
+    ASSERT_EQ(dispatcher.ProcessNetworkMessage(sender, host.broadcasts.back()).first,
+              NetworkEventDispatchResult::Success);
+    EXPECT_EQ(client_world_state->GetBulletsCount(), 1U);
+    ASSERT_EQ(dispatcher.ProcessNetworkMessage(
+                sender,
+                { NetworkEvent::ProjectilePhysics,
+                  ProjectilePhysicsPacket{ .kind = ProjectileEventKind::ProjectileDestroyed,
+                                           .projectile_id = projectile.id,
+                                           .tick = 13 } })
+                .first,
+              NetworkEventDispatchResult::Success);
+    EXPECT_EQ(client_world_state->GetBulletsCount(), 0U);
 }
 
 TEST(FullClientServerReconciliationTest, WeaponMismatchForcesCorrectionDespiteAccuratePosition)
@@ -1364,11 +1483,10 @@ TEST(FullClientServerReconciliationTest, BackgroundAndFlagCarryConvergeUnderChan
             std::make_shared<SoldierInputNetworkEventHandler>(server, sessions, queues) });
         auto client_dispatcher = std::make_shared<NetworkEventDispatcher>(
           std::vector<std::shared_ptr<INetworkEventHandler>>{
-            std::make_shared<SoldierStateNetworkEventHandler>(client_world, client_state),
+            std::make_shared<WorldSnapshotNetworkEventHandler>(client_world, client_state),
             std::make_shared<PolygonEffectNetworkEventHandler>(client_world),
             std::make_shared<ProjectilePhysicsNetworkEventHandler>(client_world, client_state),
-            std::make_shared<ProjectileSpawnNetworkEventHandler>(client_world),
-            std::make_shared<ItemStateNetworkEventHandler>(client_world) });
+            std::make_shared<ProjectileSpawnNetworkEventHandler>(client_world, client_state) });
         CoreEventsConnectionNotifier::ObserveAll(
           bridge.get(), server_world->GetWorldEvents(), server_world->GetPhysicsEvents());
         NetworkClientSession client_session(

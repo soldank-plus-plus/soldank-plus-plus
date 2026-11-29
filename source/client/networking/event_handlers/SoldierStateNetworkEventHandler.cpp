@@ -50,12 +50,7 @@ public:
     {
     }
 
-private:
-    NetworkEvent GetTargetNetworkEvent() const override { return NetworkEvent::SoldierState; }
-
-    NetworkEventHandlerResult HandleNetworkMessageImpl(
-      unsigned int /*sender_connection_id*/,
-      SoldierStatePacket soldier_state_packet) override
+    NetworkEventHandlerResult ApplyState(const SoldierStatePacket& soldier_state_packet)
     {
         if (soldier_state_packet.idle_random < -1 || soldier_state_packet.idle_random > 8 ||
             soldier_state_packet.idle_time < 0 || soldier_state_packet.idle_time > LONGER_IDLE_TICKS ||
@@ -350,6 +345,15 @@ private:
 
         PublishPresentation(soldier_id);
         return NetworkEventHandlerResult::Success;
+    }
+
+private:
+    NetworkEvent GetTargetNetworkEvent() const override { return NetworkEvent::SoldierState; }
+
+    NetworkEventHandlerResult HandleNetworkMessageImpl(unsigned int /*sender_connection_id*/,
+                                                       SoldierStatePacket packet) override
+    {
+        return ApplyState(packet);
     }
 
     void PublishPresentation(std::uint8_t soldier_id)

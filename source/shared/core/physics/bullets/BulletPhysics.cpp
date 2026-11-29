@@ -26,18 +26,8 @@ namespace Soldank
 {
 namespace
 {
-void ApplyTimeoutAndDamageFalloff(const PhysicsEvents& physics_events,
-                                  Bullet& bullet,
-                                  StateManager& state)
+void ApplyDamageFalloff(Bullet& bullet)
 {
-    bullet.timeout_prev = bullet.timeout;
-    --bullet.timeout;
-
-    if (bullet.timeout <= 0) {
-        BulletImpactResolver::ResolveExpiry(physics_events, bullet, state);
-        return;
-    }
-
     if (bullet.degrade_count >= 2 || bullet.timeout % 6 != 0) {
         return;
     }
@@ -104,6 +94,21 @@ std::optional<BulletCollisionResult> FindClosestCollision(
 
 export namespace Soldank::BulletPhysics
 {
+void AdvanceReplicatedProjectile(Bullet& bullet, StateManager& state_manager)
+{
+    IntegrateParticle(bullet, state_manager);
+    if (bullet.timeout > 0) {
+        bullet.timeout_prev = bullet.timeout;
+        --bullet.timeout;
+        if (bullet.timeout > 0) {
+            ApplyDamageFalloff(bullet);
+        }
+    }
+    if (bullet.style == BulletType::Flame) {
+        bullet.particle.SetForce(bullet.particle.GetForce() + glm::vec2{ 0.0F, -0.15F });
+    }
+}
+
 void UpdateBullet(const PhysicsEvents& physics_events,
                   Bullet& bullet,
                   const Map& map,
@@ -112,17 +117,12 @@ void UpdateBullet(const PhysicsEvents& physics_events,
     if (!bullet.active) {
         return;
     }
-    IntegrateParticle(bullet, state_manager);
     if (!state_manager.HasAuthoritativeProjectiles()) {
-        // Online clients integrate presentation; reliable server events own impacts and removal.
-        if (bullet.timeout > 0) {
-            --bullet.timeout;
-        }
-        if (bullet.style == BulletType::Flame) {
-            bullet.particle.SetForce(bullet.particle.GetForce() + glm::vec2{ 0.0F, -0.15F });
-        }
+        // Replicated bullets use shared motion and receive authoritative collision events.
+        AdvanceReplicatedProjectile(bullet, state_manager);
         return;
     }
+    IntegrateParticle(bullet, state_manager);
     if (IsOutOfBounds(bullet, map)) {
         bullet.active = false;
         auto event = MakeProjectileEvent(
@@ -153,7 +153,13 @@ void UpdateBullet(const PhysicsEvents& physics_events,
     }
 
     if (bullet.active) {
-        ApplyTimeoutAndDamageFalloff(physics_events, bullet, state_manager);
+        bullet.timeout_prev = bullet.timeout;
+        --bullet.timeout;
+        if (bullet.timeout <= 0) {
+            BulletImpactResolver::ResolveExpiry(physics_events, bullet, state_manager);
+        } else {
+            ApplyDamageFalloff(bullet);
+        }
     }
 
     if (bullet.style == BulletType::Flame) {
