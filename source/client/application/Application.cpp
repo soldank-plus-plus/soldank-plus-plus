@@ -43,7 +43,6 @@ import MapEditorState;
 import ClientState;
 
 import Networking.NetworkingClient;
-import Networking.INetworkingClient;
 import Networking.NetworkClientSession;
 import Networking.AssignPlayerIdNetworkEventHandler;
 import Networking.PingCheckNetworkEventHandler;
@@ -126,7 +125,7 @@ private:
     std::optional<std::uint32_t> local_finished_tick_;
     std::unique_ptr<Window> window_;
     std::shared_ptr<IWorld> world_;
-    std::unique_ptr<INetworkingClient> networking_client_;
+    std::unique_ptr<NetworkingClient> networking_client_;
     std::shared_ptr<ClientState> client_state_;
     std::shared_ptr<NetworkEventDispatcher> client_network_event_dispatcher_;
     std::unique_ptr<MapEditor> map_editor_;
@@ -533,6 +532,9 @@ void Application::Run()
       [&](const StateManager& state_manager, double frame_percent, int last_fps) {
           if (!client_state_->network.objects_interpolation) {
               frame_percent = 1.0F;
+          }
+          if (application_mode_ == ApplicationMode::Online) {
+              client_state_->network.traffic = networking_client_->GetTrafficLastSecond();
           }
           render_pipeline_->Render(state_manager,
                                    *client_state_,

@@ -66,6 +66,8 @@ public:
         connection_->SendNetworkMessage(network_message, delivery_mode);
     }
 
+    NetworkTraffic GetTrafficLastSecond() { return connection_->GetTrafficLastSecond(); }
+
     void SetDisconnectHandler(std::function<void()> handler)
     {
         on_disconnect_ = std::move(handler);

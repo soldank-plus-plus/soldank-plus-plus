@@ -140,7 +140,7 @@ mergeInto(LibraryManager.library, {
   soldank_webrtc_send_unreliable: function (dataPtr, dataSize) {
     const state = Module.soldankWebRtc;
     if (!state) {
-      return;
+      return 0;
     }
     const data = HEAPU8.slice(dataPtr, dataPtr + dataSize);
     if (state.unreliable && state.unreliable.readyState === "open") {
@@ -148,12 +148,13 @@ mergeInto(LibraryManager.library, {
     } else {
       state.unreliableQueue.push(data);
     }
+    return 1;
   },
 
   soldank_webrtc_send_reliable: function (dataPtr, dataSize) {
     const state = Module.soldankWebRtc;
     if (!state) {
-      return;
+      return 0;
     }
     const data = HEAPU8.slice(dataPtr, dataPtr + dataSize);
     if (state.reliable && state.reliable.readyState === "open") {
@@ -161,5 +162,6 @@ mergeInto(LibraryManager.library, {
     } else {
       state.reliableQueue.push(data);
     }
+    return 1;
   },
 });

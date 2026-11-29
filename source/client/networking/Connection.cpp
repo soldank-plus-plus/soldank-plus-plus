@@ -3,6 +3,7 @@ module;
 #include <string>
 #include <cassert>
 #include <cstdint>
+#include <string_view>
 #include <span>
 #include <memory>
 
@@ -28,11 +29,7 @@ public:
         , connection_handle_(connection_handle)
     {
         std::string message = MakeClientHello("test name");
-        interface_->SendMessageToConnection(connection_handle_,
-                                            message.c_str(),
-                                            (std::uint32_t)message.length(),
-                                            ToSendFlag(DeliveryMode::Reliable),
-                                            nullptr);
+        SendBytes(message, DeliveryMode::Reliable);
     }
 
     void PollIncomingMessages(
@@ -54,6 +51,7 @@ public:
                                                   static_cast<unsigned int>(
                                                     p_incoming_msg->m_cbSize) };
 
+            RecordTraffic({ .received_bytes = received_bytes.size() });
             NetworkMessage received_message(received_bytes);
             ConnectionMetadata connection_metadata{ .connection_id = p_incoming_msg->m_conn,
                                                     .send_message_to_connection =
@@ -78,14 +76,23 @@ public:
     void SendNetworkMessage(const NetworkMessage& network_message,
                             DeliveryMode delivery_mode = DeliveryMode::Unreliable) final
     {
-        interface_->SendMessageToConnection(connection_handle_,
-                                            network_message.GetData().data(),
-                                            network_message.GetData().size(),
-                                            ToSendFlag(delivery_mode),
-                                            nullptr);
+        const auto data = network_message.GetData();
+        SendBytes({ data.data(), data.size() }, delivery_mode);
     }
 
 private:
+    void SendBytes(std::string_view bytes, DeliveryMode delivery_mode)
+    {
+        const auto result = interface_->SendMessageToConnection(connection_handle_,
+                                                                bytes.data(),
+                                                                bytes.size(),
+                                                                ToSendFlag(delivery_mode),
+                                                                nullptr);
+        if (result == GNS::EResult::OK) {
+            RecordTraffic({ .sent_bytes = bytes.size() });
+        }
+    }
+
     static int ToSendFlag(DeliveryMode delivery_mode)
     {
         return delivery_mode == DeliveryMode::Reliable ? GNS::nSteamNetworkingSend::Reliable

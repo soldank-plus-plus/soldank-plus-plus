@@ -9,6 +9,7 @@ module;
 export module Networking.NetworkingClient;
 
 import Networking.INetworkingClient;
+import Networking.IConnection;
 import Networking.Transport.ClientTransportAdapter;
 
 import Shared.Networking.NetworkEventDispatcher;
@@ -41,6 +42,8 @@ public:
     {
         transport_->SendNetworkMessage(network_message, delivery_mode);
     }
+
+    NetworkTraffic GetTrafficLastSecond() { return transport_->GetTrafficLastSecond(); }
 
     void SetDisconnectHandler(std::function<void()> handler)
     {

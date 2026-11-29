@@ -560,6 +560,32 @@ void RenderFrameContents(const StateManager& game_state_manager, ClientState& cl
     }
 }
 
+static void RenderNetworkStats(const ClientNetworkState& network)
+{
+    if (!network.traffic) {
+        return;
+    }
+
+    const auto position = ImGui::GetMainViewport()->WorkPos;
+    ImGui::SetNextWindowPos({ position.x + 8.0F, position.y + 8.0F });
+    ImGui::SetNextWindowBgAlpha(0.65F);
+    constexpr auto FLAGS = ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_AlwaysAutoResize |
+                           ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoInputs |
+                           ImGuiWindowFlags_NoFocusOnAppearing;
+    if (ImGui::Begin("Network stats", nullptr, FLAGS)) {
+        const auto ping = network.ping_timer.GetLastCompletedPingMeasure();
+        if (ping) {
+            ImGui::Text("Ping: %u ms", static_cast<unsigned int>(*ping));
+        } else {
+            ImGui::TextUnformatted("Ping: -- ms");
+        }
+        ImGui::Text("Sent: %llu B/s  Received: %llu B/s",
+                    static_cast<unsigned long long>(network.traffic->sent_bytes),
+                    static_cast<unsigned long long>(network.traffic->received_bytes));
+    }
+    ImGui::End();
+}
+
 void Render(const StateManager& game_state_manager,
             ClientState& client_state,
             double /*frame_percent*/,
@@ -575,6 +601,7 @@ void Render(const StateManager& game_state_manager,
     ImGui::NewFrame();
 
     RenderFrameContents(game_state_manager, client_state, fps);
+    RenderNetworkStats(client_state.network);
     static ChatPanel chat_panel;
     chat_panel.Render(client_state.chat);
     ImGui::Render();

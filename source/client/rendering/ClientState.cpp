@@ -12,6 +12,7 @@ export module ClientState;
 import Extern.Glm;
 
 import Chat.Model;
+import Networking.IConnection;
 import Camera;
 import WeaponVisualEffects;
 import MapEditorState;
@@ -84,6 +85,7 @@ struct ClientNetworkState
 #endif
 
     PingTimer ping_timer;
+    std::optional<NetworkTraffic> traffic;
 };
 
 struct ClientDebugRenderState

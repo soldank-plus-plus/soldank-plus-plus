@@ -24,8 +24,8 @@ void soldank_webrtc_connect(const char* server_ip, int server_port);
 void soldank_webrtc_close();
 int soldank_webrtc_is_disconnected();
 int soldank_webrtc_poll_message(std::uint8_t* buffer, int buffer_size);
-void soldank_webrtc_send_unreliable(const std::uint8_t* data, int data_size);
-void soldank_webrtc_send_reliable(const std::uint8_t* data, int data_size);
+int soldank_webrtc_send_unreliable(const std::uint8_t* data, int data_size);
+int soldank_webrtc_send_reliable(const std::uint8_t* data, int data_size);
 }
 
 export namespace Soldank
@@ -39,8 +39,10 @@ public:
         soldank_webrtc_connect(server_ip, static_cast<int>(server_port));
 
         const std::string nick = MakeClientHello("test name");
-        soldank_webrtc_send_reliable(reinterpret_cast<const std::uint8_t*>(nick.data()),
-                                     static_cast<int>(nick.size()));
+        if (soldank_webrtc_send_reliable(reinterpret_cast<const std::uint8_t*>(nick.data()),
+                                         static_cast<int>(nick.size()))) {
+            RecordTraffic({ .sent_bytes = nick.size() });
+        }
         Spdlog::info("[WebRtcBrowserConnection] Queued nick: {}", nick);
     }
 
@@ -59,6 +61,7 @@ public:
             std::span<const char> received_bytes{
                 reinterpret_cast<const char*>(receive_buffer_.data()), clamped_message_size
             };
+            RecordTraffic({ .received_bytes = received_bytes.size() });
             NetworkMessage received_message(received_bytes);
             ConnectionMetadata connection_metadata{ .connection_id = 0,
                                                     .send_message_to_connection =
@@ -81,10 +84,11 @@ public:
     {
         const auto* data = reinterpret_cast<const std::uint8_t*>(network_message.GetData().data());
         const auto data_size = static_cast<int>(network_message.GetData().size());
-        if (delivery_mode == DeliveryMode::Reliable) {
-            soldank_webrtc_send_reliable(data, data_size);
-        } else {
-            soldank_webrtc_send_unreliable(data, data_size);
+        const int accepted = delivery_mode == DeliveryMode::Reliable
+                               ? soldank_webrtc_send_reliable(data, data_size)
+                               : soldank_webrtc_send_unreliable(data, data_size);
+        if (accepted) {
+            RecordTraffic({ .sent_bytes = network_message.GetData().size() });
         }
     }
 
