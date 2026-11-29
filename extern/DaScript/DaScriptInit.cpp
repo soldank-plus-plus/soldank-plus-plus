@@ -5,6 +5,7 @@
 void InitNeedModuleBuiltIn()
 {
     NEED_MODULE(Module_BuiltIn);
+    NEED_FUSION;
 }
 
 void InitNeedModuleMath()

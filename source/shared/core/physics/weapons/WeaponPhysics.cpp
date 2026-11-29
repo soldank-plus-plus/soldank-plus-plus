@@ -5,6 +5,7 @@ module;
 #include <cstdint>
 #include <vector>
 #include <numbers>
+#include <utility>
 
 export module Shared.Core.Physics.Weapons.WeaponPhysics;
 

@@ -2,6 +2,7 @@ module;
 
 #include <cmath>
 #include <vector>
+#include <cstdint>
 
 export module Shared.Core.Physics.ItemPhysics;
 
