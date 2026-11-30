@@ -23,6 +23,7 @@ import Shared.Core.Entities.Soldier;
 import Shared.Core.Physics.Bullets.BulletEvents;
 import Shared.Core.Types.WeaponType;
 import Shared.Core.Utility.Observable;
+import Shared.Core.Utility.SerialNumber;
 import Shared.Core.Physics.Polygons.PolygonContact;
 
 export namespace Soldank
@@ -71,6 +72,27 @@ struct ClientNetworkState
 
     std::optional<std::int64_t> server_tick_offset;
     std::optional<std::uint32_t> latest_world_snapshot_tick;
+    std::optional<std::uint32_t> latest_world_snapshot_local_tick;
+    std::optional<std::int64_t> projectile_prediction_tick_offset;
+
+    std::optional<std::uint32_t> GetProjectileSimulationTick(std::uint32_t local_tick,
+                                                             bool locally_owned) const
+    {
+        auto tick = latest_world_snapshot_tick;
+        if (tick && latest_world_snapshot_local_tick) {
+            *tick += SerialNumberForwardDistance(*latest_world_snapshot_local_tick, local_tick);
+        }
+        if (locally_owned && client_side_prediction && projectile_prediction_tick_offset) {
+            // Network messages are processed before the next local simulation tick.
+            const auto predicted_tick =
+              AddSerialNumberOffset(local_tick - 1U, *projectile_prediction_tick_offset);
+            if (!tick || IsSerialNumberNewer(predicted_tick, *tick)) {
+                tick = predicted_tick;
+            }
+        }
+        return tick;
+    }
+
     std::uint32_t target_input_delay_ticks = 5;
     std::uint32_t active_input_delay_ticks = 0;
     std::uint32_t input_timeline_resync_count = 0;

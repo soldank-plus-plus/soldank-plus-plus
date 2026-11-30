@@ -73,6 +73,7 @@ public:
 
         auto state = world_->GetStateManager();
         latest_tick = snapshot.server_tick;
+        client_state_->network.latest_world_snapshot_local_tick = state->GetGameTick();
         state->ForEachItem([&](const Item& item) {
             if (!item_ids.test(item.id)) {
                 state->RemoveItem(item.id);

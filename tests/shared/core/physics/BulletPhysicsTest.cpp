@@ -328,6 +328,41 @@ TEST(BulletPhysicsTest, DetectsMapCollisionAlongBulletSweepAndEmitsEvent)
     EXPECT_LT(collision_position.y, 0.135F);
 }
 
+TEST(BulletPhysicsTest, HoldsReplicatedProjectilesAtMapContactWithoutPublishingAnImpact)
+{
+    auto animation_data_manager = CreateAnimationDataManager();
+    auto state_manager = CreateStateManager(animation_data_manager);
+    const auto map =
+      SoldankTesting::MapBuilder::Empty()
+        ->AddPolygon(
+          { -5.0F, -10.0F }, { 5.0F, -10.0F }, { 0.0F, 10.0F }, Soldank::PMSPolygonType::Normal)
+        ->Build();
+    state_manager.OverrideMap(*map);
+    state_manager.SetAuthoritativeProjectiles(false);
+    Soldank::PhysicsEvents physics_events;
+
+    for (const bool predicted : { false, true }) {
+        auto bullet = CreateBullet({ -20.0F, 0.0F }, { 40.0F, 0.0F });
+        bullet.predicted = predicted;
+        Soldank::BulletPhysics::UpdateBullet(physics_events, bullet, *map, state_manager);
+
+        ASSERT_TRUE(bullet.active);
+        ASSERT_TRUE(bullet.awaiting_map_impact);
+        const auto contact = bullet.particle.position;
+        EXPECT_GT(contact.x, -5.0F);
+        EXPECT_LT(contact.x, 0.0F);
+        EXPECT_FLOAT_EQ(bullet.particle.old_position.x, -20.0F);
+
+        Soldank::BulletPhysics::AdvanceReplicatedProjectile(bullet, state_manager);
+
+        EXPECT_TRUE(bullet.active);
+        EXPECT_EQ(bullet.particle.position, contact);
+        EXPECT_EQ(bullet.particle.old_position, contact);
+        EXPECT_EQ(bullet.timeout, 98);
+        EXPECT_TRUE(state_manager.GetProjectileEvents().empty());
+    }
+}
+
 TEST(BulletPhysicsTest, RicochetsEligibleProjectilesAwayFromMapSurfaces)
 {
     constexpr auto RICOCHETING_STYLES = std::array{

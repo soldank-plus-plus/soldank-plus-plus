@@ -264,7 +264,8 @@ void ApplyFiringAnimation(Soldier& soldier, const AnimationDataManager& manager)
 void AdvanceWeapons(StateManager& state_manager,
                     Soldier& soldier,
                     const PhysicsEvents& physics_events,
-                    const AnimationDataManager& animation_data_manager)
+                    const AnimationDataManager& animation_data_manager,
+                    std::vector<BulletParams>& predicted_projectiles)
 {
     if (!soldier.IsAlive()) {
         return;
@@ -305,10 +306,8 @@ void AdvanceWeapons(StateManager& state_manager,
     if (WeaponPhysics::ThrowGrenade(soldier, state_manager.GetConstMap(), grenades)) {
         notify_weapon_action(WeaponActionKind::GrenadeThrown, soldier.weapons[2].GetState());
     }
-    if (state_manager.HasAuthoritativeProjectiles()) {
-        for (const auto& grenade : grenades) {
-            state_manager.EnqueueNewProjectile(grenade);
-        }
+    for (const auto& grenade : grenades) {
+        state_manager.EmitSoldierProjectile(soldier, grenade, &predicted_projectiles);
     }
 }
 
@@ -336,7 +335,8 @@ void TryButtstock(StateManager& state_manager,
 void TryFireWeapon(StateManager& state_manager,
                    Soldier& soldier,
                    const PhysicsEvents& physics_events,
-                   const AnimationDataManager& animation_data_manager)
+                   const AnimationDataManager& animation_data_manager,
+                   std::vector<BulletParams>& predicted_projectiles)
 {
     const auto& map = state_manager.GetConstMap();
     const auto notify_weapon_action = [&](WeaponActionKind kind, const WeaponState& state) {
@@ -369,14 +369,12 @@ void TryFireWeapon(StateManager& state_manager,
         }
         if (accepted) {
             notify_weapon_action(WeaponActionKind::Fired, after_shot);
-            if (state_manager.HasAuthoritativeProjectiles()) {
-                for (auto& params : shots) {
-                    glm::vec2 perpendicular{};
-                    if (map.CollisionTest(params.position, perpendicular)) {
-                        params.position.y += 2.5F;
-                    }
-                    state_manager.EnqueueNewProjectile(params);
+            for (auto& params : shots) {
+                glm::vec2 perpendicular{};
+                if (map.CollisionTest(params.position, perpendicular)) {
+                    params.position.y += 2.5F;
                 }
+                state_manager.EmitSoldierProjectile(soldier, params, &predicted_projectiles);
             }
             ApplyFiringAnimation(soldier, animation_data_manager);
             physics_events.soldier_fires_primary_weapon.Notify(soldier);
@@ -505,7 +503,7 @@ void Update(StateManager& state_manager,
         soldier.legs_animation->Exit(exit_params);
         if (exit_params.should_throw_active_weapon) {
             const auto dropped = soldier.GetActiveWeapon().GetState();
-            WeaponPhysics::ThrowWeapon(state_manager, soldier);
+            WeaponPhysics::ThrowWeapon(state_manager, soldier, &bullet_emitter);
             if (soldier.GetActiveWeapon().GetState().kind != dropped.kind) {
                 notify_weapon_action(WeaponActionKind::Dropped, dropped);
             }
@@ -523,9 +521,11 @@ void Update(StateManager& state_manager,
         soldier.grenade_can_throw = enter_params.grenade_can_throw;
     }
 
-    AdvanceWeapons(state_manager, soldier, physics_events, animation_data_manager);
+    AdvanceWeapons(
+      state_manager, soldier, physics_events, animation_data_manager, bullet_emitter);
     TryButtstock(state_manager, soldier, animation_data_manager);
-    TryFireWeapon(state_manager, soldier, physics_events, animation_data_manager);
+    TryFireWeapon(
+      state_manager, soldier, physics_events, animation_data_manager, bullet_emitter);
 
     AnimationState::TryToThrowFlagsParams try_to_throw_flags_params{ soldier.control.flag_throw,
                                                                      soldier.is_holding_flags,
@@ -552,7 +552,7 @@ void Update(StateManager& state_manager,
         soldier.body_animation->Exit(exit_params);
         if (exit_params.should_throw_active_weapon) {
             const auto dropped = soldier.GetActiveWeapon().GetState();
-            WeaponPhysics::ThrowWeapon(state_manager, soldier);
+            WeaponPhysics::ThrowWeapon(state_manager, soldier, &bullet_emitter);
             if (soldier.GetActiveWeapon().GetState().kind != dropped.kind) {
                 notify_weapon_action(WeaponActionKind::Dropped, dropped);
             }

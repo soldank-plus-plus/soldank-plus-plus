@@ -9,6 +9,8 @@ import Extern.Glm;
 
 export namespace Soldank
 {
+inline constexpr float PROJECTILE_MAP_REBOUND_OFFSET = 0.01F;
+
 enum class BulletCollisionKind
 {
     MapPolygon,

@@ -103,7 +103,7 @@ private:
     void ApplyProjectileEffect(const ProjectilePhysicsPacket& packet)
     {
         world_->GetStateManager()->TransformBullets([&](Bullet& bullet) {
-            if (bullet.id != packet.projectile_id) {
+            if (bullet.predicted || bullet.id != packet.projectile_id) {
                 return;
             }
             switch (packet.kind) {
@@ -115,7 +115,14 @@ private:
                 case ProjectileEventKind::ProjectileRicocheted:
                 case ProjectileEventKind::ProjectilePenetratedSoldier:
                 case ProjectileEventKind::ProjectileStuck:
+                    bullet.awaiting_map_impact = false;
                     bullet.particle.position = { packet.position_x, packet.position_y };
+                    if (packet.kind == ProjectileEventKind::ProjectileBounced ||
+                        packet.kind == ProjectileEventKind::ProjectileRicocheted) {
+                        // Resume from the same side of the surface as the server.
+                        bullet.particle.position += glm::vec2{ packet.normal_x, packet.normal_y } *
+                                                    PROJECTILE_MAP_REBOUND_OFFSET;
+                    }
                     bullet.particle.old_position = bullet.particle.position;
                     bullet.particle.SetVelocity(
                       { packet.velocity_after_x, packet.velocity_after_y });

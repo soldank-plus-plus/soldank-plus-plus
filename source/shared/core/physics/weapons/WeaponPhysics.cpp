@@ -89,7 +89,9 @@ glm::vec2 Aim(const Soldier& soldier)
 
 export namespace Soldank::WeaponPhysics
 {
-void ThrowWeapon(StateManager& state, Soldier& soldier)
+void ThrowWeapon(StateManager& state,
+                 Soldier& soldier,
+                 std::vector<BulletParams>* predicted_projectiles = nullptr)
 {
     if (soldier.GetActiveWeapon().IsAny({ WeaponType::NoWeapon,
                                           WeaponType::M2,
@@ -137,9 +139,7 @@ void ThrowWeapon(StateManager& state, Soldier& soldier)
             soldier.GetPingTicks(),
         };
         params.realistic = weapon.GetWeaponParameters().realistic;
-        if (state.HasAuthoritativeProjectiles()) {
-            state.EnqueueNewProjectile(params);
-        }
+        state.EmitSoldierProjectile(soldier, params, predicted_projectiles);
         state.ChangeSoldierPrimaryWeapon(soldier.id, WeaponType::NoWeapon);
     } else {
         if (!state.HasAuthoritativeProjectiles()) {

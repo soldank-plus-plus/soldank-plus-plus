@@ -16,6 +16,7 @@ import Networking.InputApplicationTimeline;
 import Shared.Core.IWorld;
 import Shared.Core.State.StateManager;
 import Shared.Core.Entities.Soldier;
+import Shared.Core.Utility.SerialNumber;
 
 import Shared.Networking.NetworkEventDispatcher;
 import Shared.Networking.NetworkEvent;
@@ -53,7 +54,10 @@ public:
 
     void SendSoldierInput(std::uint8_t soldier_id, glm::vec2 mouse_map_position)
     {
-        const std::uint32_t client_tick = world_.GetStateManager()->GetGameTick();
+        auto state = world_.GetStateManager();
+        auto& soldier = state->GetSoldier(soldier_id);
+        soldier.SetProjectileInputSequence(std::nullopt);
+        const std::uint32_t client_tick = state->GetGameTick();
         const auto apply_server_tick =
           input_application_timeline_.Schedule(client_tick,
                                                client_state_.network.server_tick_offset,
@@ -96,6 +100,11 @@ public:
             client_state_.network.pending_inputs.clear();
             client_state_.network.prediction_inputs.clear();
         }
+        if (!client_state_.network.weapon_config_mismatch) {
+            soldier.SetProjectileInputSequence(input_sequence_id_);
+        }
+        client_state_.network.projectile_prediction_tick_offset =
+          SerialNumberSignedDistance(client_tick, *apply_server_tick);
         last_sent_input_sequence_id_ = input_sequence_id_;
         last_sent_input_client_tick_ = client_tick;
         last_sent_input_apply_server_tick_ = update_soldier_state_packet.apply_server_tick;

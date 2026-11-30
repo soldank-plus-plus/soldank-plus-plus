@@ -28,6 +28,7 @@ import Shared.Core.Physics.SoldierSkeletonPhysics;
 import Shared.Core.Animations;
 import Shared.Core.Animations.SoldierEmotes;
 import Shared.Core.Entities.Soldier;
+import Shared.Core.Entities.Bullet;
 import Shared.Core.Entities.Weapon;
 import Shared.Core.Map.Polygons.PolygonBackgroundState;
 import Shared.Core.Physics.Polygons.PolygonContact;
@@ -188,6 +189,16 @@ public:
         }
         if (is_soldier_id_me) {
             client_state_->network.soldier_position_server_pov = soldier_position;
+            world_->GetStateManager()->TransformBullets([&](Bullet& bullet) {
+                if (bullet.predicted && bullet.owner_id == soldier_id &&
+                    !bullet.prediction_expiry_tick &&
+                    IsSerialNumberNewer(last_applied_input_id, bullet.input_sequence_id)) {
+                    // The reliable spawn can arrive after the unreliable input acknowledgement.
+                    constexpr std::uint32_t PROJECTILE_CONFIRMATION_GRACE_TICKS = 30;
+                    bullet.prediction_expiry_tick =
+                      local_tick + PROJECTILE_CONFIRMATION_GRACE_TICKS;
+                }
+            });
         }
 
         const bool awaiting_timeline_resynchronization =

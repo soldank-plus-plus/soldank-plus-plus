@@ -221,6 +221,25 @@ public:
     std::size_t GetSoldiersCount() const;
 
     void EnqueueNewProjectile(const BulletParams& bullet_params);
+    void EmitSoldierProjectile(Soldier& soldier,
+                               BulletParams params,
+                               std::vector<BulletParams>* predicted_projectiles)
+    {
+        if (!HasAuthoritativeProjectiles() &&
+            (!predicted_projectiles || !soldier.projectile_input_sequence)) {
+            return;
+        }
+        if (soldier.projectile_input_sequence) {
+            params.input_sequence_id = *soldier.projectile_input_sequence;
+            params.input_projectile_ordinal = ++soldier.projectile_input_ordinal;
+        }
+        if (HasAuthoritativeProjectiles()) {
+            EnqueueNewProjectile(params);
+        } else {
+            params.predicted = true;
+            predicted_projectiles->push_back(params);
+        }
+    }
     Bullet* CreateProjectile(const BulletParams& bullet_params);
     BulletParams PrepareProjectile(BulletParams params)
     {

@@ -567,8 +567,8 @@ void Application::Run()
     });
     world_->GetStateManager()->SetAuthoritativeProjectiles(application_mode_ !=
                                                            ApplicationMode::Online);
-    world_->SetPreProjectileSpawnCallback([&](const BulletParams& /*bullet_params*/) {
-        return application_mode_ != ApplicationMode::Online;
+    world_->SetPreProjectileSpawnCallback([&](const BulletParams& bullet_params) {
+        return application_mode_ != ApplicationMode::Online || bullet_params.predicted;
     });
 
     if (application_mode_ == ApplicationMode::Local) {

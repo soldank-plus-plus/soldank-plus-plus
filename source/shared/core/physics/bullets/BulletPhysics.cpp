@@ -21,6 +21,7 @@ import Shared.Core.Map.Map;
 import Shared.Core.State.StateManager;
 import Shared.Core.Types.BulletType;
 import Shared.Core.Types.WeaponType;
+import Shared.Core.Utility.SerialNumber;
 
 namespace Soldank
 {
@@ -96,7 +97,21 @@ export namespace Soldank::BulletPhysics
 {
 void AdvanceReplicatedProjectile(Bullet& bullet, StateManager& state_manager)
 {
-    IntegrateParticle(bullet, state_manager);
+    if (bullet.awaiting_map_impact) {
+        bullet.particle.old_position = bullet.particle.position;
+    } else {
+        IntegrateParticle(bullet, state_manager);
+        if (!bullet.stuck) {
+            const auto& map = state_manager.GetConstMap();
+            if (const auto collision = FindClosestCollision({
+                  BulletCollision::FindMapCollision(bullet, map),
+                  BulletCollision::FindColliderCollision(bullet, map),
+                })) {
+                bullet.particle.position = collision->position;
+                bullet.awaiting_map_impact = true;
+            }
+        }
+    }
     if (bullet.timeout > 0) {
         bullet.timeout_prev = bullet.timeout;
         --bullet.timeout;
@@ -104,7 +119,7 @@ void AdvanceReplicatedProjectile(Bullet& bullet, StateManager& state_manager)
             ApplyDamageFalloff(bullet);
         }
     }
-    if (bullet.style == BulletType::Flame) {
+    if (bullet.style == BulletType::Flame && !bullet.awaiting_map_impact) {
         bullet.particle.SetForce(bullet.particle.GetForce() + glm::vec2{ 0.0F, -0.15F });
     }
 }
@@ -118,8 +133,14 @@ void UpdateBullet(const PhysicsEvents& physics_events,
         return;
     }
     if (!state_manager.HasAuthoritativeProjectiles()) {
-        // Replicated bullets use shared motion and receive authoritative collision events.
+        // Hold at static geometry while waiting for the server's collision outcome.
         AdvanceReplicatedProjectile(bullet, state_manager);
+        if (bullet.predicted &&
+            (bullet.timeout <= 0 ||
+             (bullet.prediction_expiry_tick &&
+              !IsSerialNumberOlder(state_manager.GetGameTick(), *bullet.prediction_expiry_tick)))) {
+            bullet.active = false;
+        }
         return;
     }
     IntegrateParticle(bullet, state_manager);

@@ -214,7 +214,7 @@ public:
                                                   owner->is_holding_flags,
                                                   owner->life_sequence })
                     : std::nullopt;
-                if (!bullet.active) {
+                if (bullet.awaiting_map_impact) {
                     return;
                 }
                 if (bullet.style == BulletType::FlameArrow) {

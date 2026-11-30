@@ -303,8 +303,13 @@ void BulletRenderer::Render(glm::mat4 transform,
     if (!bullet.active || bullet.style == BulletType::Fist || bullet.style == BulletType::Blade) {
         return;
     }
+    if (bullet.awaiting_map_impact && bullet.particle.old_position == bullet.particle.position &&
+        (bullet.style == BulletType::Bullet || bullet.style == BulletType::GaugeBullet ||
+         bullet.style == BulletType::M2Bullet)) {
+        return;
+    }
 
-    if (trails) {
+    if (trails && !bullet.awaiting_map_impact) {
         if (const auto trail =
               GetProjectileTrail(bullet, tick, static_cast<float>(frame_percent))) {
             DrawSprite(transform,

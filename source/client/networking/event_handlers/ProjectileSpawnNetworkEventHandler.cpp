@@ -4,6 +4,7 @@ module;
 #include <cmath>
 #include <cstdint>
 #include <memory>
+#include <utility>
 
 export module Networking.ProjectileSpawnNetworkEventHandler;
 
@@ -53,22 +54,46 @@ private:
 
         auto state = world_->GetStateManager();
         const auto event = ProtocolConversions::ToProjectileSpawnedEvent(packet);
-        auto* bullet = state->CreateProjectile(event.bullet_params);
-        if (!bullet) {
+        const bool locally_owned = client_state_->client_soldier_id == packet.owner_id;
+        Bullet* predicted = nullptr;
+        bool already_confirmed = false;
+        state->TransformBullets([&](Bullet& bullet) {
+            if (!bullet.predicted) {
+                already_confirmed |= bullet.id == packet.projectile_id;
+            } else if (locally_owned && packet.input_projectile_ordinal != 0 &&
+                       bullet.owner_id == packet.owner_id &&
+                       bullet.input_sequence_id == packet.input_sequence_id &&
+                       bullet.input_projectile_ordinal == packet.input_projectile_ordinal &&
+                       bullet.weapon == packet.weapon && bullet.style == packet.style) {
+                predicted = &bullet;
+            }
+        });
+        if (already_confirmed) {
             return NetworkEventHandlerResult::Success;
         }
-        world_->GetPhysicsEvents().projectile_event.Notify(
-          MakeProjectileEvent(ProjectileEventKind::ProjectileSpawned, *bullet, packet.spawn_tick));
-        const auto latest_tick = client_state_->network.latest_world_snapshot_tick;
+
+        Bullet authoritative(event.bullet_params);
+        const auto spawn_event = MakeProjectileEvent(
+          ProjectileEventKind::ProjectileSpawned, authoritative, packet.spawn_tick);
+        const auto latest_tick =
+          client_state_->network.GetProjectileSimulationTick(state->GetGameTick(), locally_owned);
         if (latest_tick && IsSerialNumberNewer(*latest_tick, packet.spawn_tick)) {
-            // The spawn happened at the end of its tick. Replay only the elapsed motion.
-            // Corrections and removal arrive on the same ordered channel as the spawn.
             const auto elapsed = SerialNumberForwardDistance(packet.spawn_tick, *latest_tick);
             const auto steps = std::min(elapsed, static_cast<std::uint32_t>(packet.timeout));
             for (std::uint32_t step = 0; step < steps; ++step) {
-                BulletPhysics::AdvanceReplicatedProjectile(*bullet, *state);
+                BulletPhysics::AdvanceReplicatedProjectile(authoritative, *state);
             }
         }
+
+        if (predicted) {
+            // Adopt the authoritative ID, motion and lifetime in the existing slot.
+            *predicted = std::move(authoritative);
+        } else if (auto* bullet = state->CreateProjectile(event.bullet_params)) {
+            *bullet = std::move(authoritative);
+        } else {
+            return NetworkEventHandlerResult::Success;
+        }
+        world_->GetPhysicsEvents().projectile_event.Notify(spawn_event);
         return NetworkEventHandlerResult::Success;
     }
 

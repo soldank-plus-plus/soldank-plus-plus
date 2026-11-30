@@ -205,6 +205,8 @@ struct ProjectileSpawnPacket
     unsigned int spawn_tick{};
     bool derived{};
     bool realistic{};
+    std::uint32_t input_sequence_id{};
+    std::uint32_t input_projectile_ordinal{};
 };
 #pragma pack(pop)
 #pragma pack(push, 1)

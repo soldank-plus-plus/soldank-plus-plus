@@ -33,6 +33,9 @@ struct BulletParams
     unsigned int spawn_tick{};
     bool derived{};
     bool realistic{};
+    std::uint32_t input_sequence_id{};
+    std::uint32_t input_projectile_ordinal{};
+    bool predicted{};
 };
 
 struct ItemCollisionCooldown
@@ -75,6 +78,9 @@ struct Bullet
         , seed(params.seed)
         , spawn_tick(params.spawn_tick)
         , realistic(params.realistic)
+        , input_sequence_id(params.input_sequence_id)
+        , input_projectile_ordinal(params.input_projectile_ordinal)
+        , predicted(params.predicted)
     {
     }
 
@@ -101,6 +107,11 @@ struct Bullet
     std::uint32_t seed{};
     unsigned int spawn_tick{};
     bool realistic{};
+    std::uint32_t input_sequence_id{};
+    std::uint32_t input_projectile_ordinal{};
+    bool predicted{};
+    std::optional<std::uint32_t> prediction_expiry_tick;
+    bool awaiting_map_impact{};
     bool stuck{};
     std::optional<std::uint8_t> attached_soldier;
     std::optional<unsigned int> attached_part;

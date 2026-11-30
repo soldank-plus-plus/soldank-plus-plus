@@ -40,6 +40,7 @@ import Shared.Core.Entities.Soldier;
 import Shared.Core.Types.ItemType;
 import Shared.Core.Entities.Item;
 import Shared.Core.Physics.Polygons.FlagCarry;
+import Shared.Core.Physics.BulletPhysics;
 import Shared.Core.Map.Polygons.PolygonBackgroundState;
 import Shared.Core.Animations;
 import Replication.ReplicationService;
@@ -877,6 +878,7 @@ TEST(FullClientServerReconciliationTest, WeaponAmmoAndReloadConvergeUnderChangin
       bridge.get(), server_world->GetWorldEvents(), server_world->GetPhysicsEvents());
     NetworkClientSession client_session(*endpoint, client_dispatcher, *client_world, *client_state);
     ReplicationService replication(*bridge, sessions);
+    bool saw_projectile_before_server_fired = false;
     for (std::uint64_t step = 0; step < 1000; ++step) {
         bridge->SetCurrentStep(step);
         client_state->network.target_input_delay_ticks =
@@ -904,8 +906,16 @@ TEST(FullClientServerReconciliationTest, WeaponAmmoAndReloadConvergeUnderChangin
         const auto client_tick = client_world->GetStateManager()->GetGameTick();
         TickWorldWithNoInput(*client_world, client_tick);
         client_session.StorePredictedSoldierSnapshot(PLAYER_ID);
+        if (server_world->GetSoldier(PLAYER_ID).GetActiveWeapon().GetState().shot_sequence == 0) {
+            client_world->GetStateManager()->ForEachBullet([&](const Bullet& bullet) {
+                if (bullet.predicted && bullet.particle.position != bullet.initial_position) {
+                    saw_projectile_before_server_fired = true;
+                }
+            });
+        }
     }
     EXPECT_EQ(bridge->GetDispatchFailureCount(), 0U);
+    EXPECT_TRUE(saw_projectile_before_server_fired);
     const auto& server_weapon = server_world->GetSoldier(PLAYER_ID).GetActiveWeapon();
     const auto& client_weapon = client_world->GetSoldier(PLAYER_ID).GetActiveWeapon();
     EXPECT_GT(server_weapon.GetState().shot_sequence, 10U);
@@ -1038,6 +1048,144 @@ TEST(FullClientServerReconciliationTest, OneSnapshotReplicatesSoldiersAndItemsWi
                 .first,
               NetworkEventDispatchResult::Success);
     EXPECT_EQ(client_world_state->GetBulletsCount(), 0U);
+}
+
+TEST(FullClientServerReconciliationTest, ProjectileConfirmationReplaysAndReusesPredictedSlot)
+{
+    auto world = std::make_shared<World>();
+    auto client = std::make_shared<ClientState>();
+    client->client_soldier_id = 1;
+    client->network.projectile_prediction_tick_offset = 5;
+    auto state = world->GetStateManager();
+    state->SetAuthoritativeProjectiles(false);
+    state->SetGameTick(8); // The latest completed prediction corresponds to server tick 12.
+    const BulletParams params{
+      .weapon = WeaponType::MP5,
+      .position = { 10.0F, 20.0F },
+      .velocity = { 3.0F, 1.0F },
+      .timeout = 20,
+      .hit_multiply = 1.0F,
+      .team = TeamType::None,
+      .owner_id = 1,
+      .id = 42,
+      .spawn_tick = 10,
+      .input_sequence_id = 7,
+      .input_projectile_ordinal = 1,
+    };
+    auto local = params;
+    local.position.x = 50.0F;
+    local.id = 1;
+    local.predicted = true;
+    auto* predicted = state->CreateProjectile(local);
+    ASSERT_NE(predicted, nullptr);
+
+    const ConnectionMetadata sender{ .connection_id = 0, .send_message_to_connection = {} };
+    NetworkEventDispatcher dispatcher({
+      std::make_shared<ProjectileSpawnNetworkEventHandler>(world, client),
+      std::make_shared<ProjectilePhysicsNetworkEventHandler>(world, client),
+    });
+    const NetworkMessage spawn{
+        NetworkEvent::ProjectileSpawn,
+        ProtocolConversions::ToProjectileSpawnPacket(params.id, ProjectileSpawnedEvent{ params })
+    };
+    ASSERT_EQ(dispatcher.ProcessNetworkMessage(sender, spawn).first,
+              NetworkEventDispatchResult::Success);
+    EXPECT_EQ(state->GetBulletsCount(), 1U);
+    EXPECT_FALSE(predicted->predicted);
+    EXPECT_EQ(predicted->id, params.id);
+    EXPECT_NEAR(predicted->particle.position.x, 15.97F, 0.001F);
+    EXPECT_EQ(predicted->timeout, 18);
+
+    EXPECT_EQ(dispatcher.ProcessNetworkMessage(sender, spawn).first,
+              NetworkEventDispatchResult::Success);
+    EXPECT_EQ(state->GetBulletsCount(), 1U);
+
+    EXPECT_EQ(dispatcher.ProcessNetworkMessage(
+                sender,
+                { NetworkEvent::ProjectilePhysics,
+                  ProjectilePhysicsPacket{ .kind = ProjectileEventKind::ProjectileDestroyed,
+                                           .projectile_id = params.id,
+                                           .tick = 13 } })
+                .first,
+              NetworkEventDispatchResult::Success);
+    EXPECT_EQ(state->GetBulletsCount(), 0U);
+}
+
+TEST(FullClientServerReconciliationTest, ProjectileConfirmationHoldsAtWallUntilRicochet)
+{
+    auto world = std::make_shared<World>();
+    auto client = std::make_shared<ClientState>();
+    client->client_soldier_id = 1;
+    client->network.projectile_prediction_tick_offset = 5;
+    auto state = world->GetStateManager();
+    state->SetAuthoritativeProjectiles(false);
+    state->SetGameTick(8);
+    const auto map =
+      SoldankTesting::MapBuilder::Empty()
+        ->AddPolygon(
+          { -5.0F, -10.0F }, { 5.0F, -10.0F }, { 0.0F, 10.0F }, PMSPolygonType::Normal)
+        ->Build();
+    state->OverrideMap(*map);
+
+    const BulletParams params{
+      .weapon = WeaponType::MP5,
+      .position = { -20.0F, 0.0F },
+      .velocity = { 40.0F, 0.0F },
+      .timeout = 20,
+      .hit_multiply = 1.0F,
+      .team = TeamType::None,
+      .owner_id = 1,
+      .id = 42,
+      .spawn_tick = 10,
+      .input_sequence_id = 7,
+      .input_projectile_ordinal = 1,
+    };
+    auto local = params;
+    local.id = 1;
+    local.predicted = true;
+    auto* projectile = state->CreateProjectile(local);
+    ASSERT_NE(projectile, nullptr);
+    BulletPhysics::AdvanceReplicatedProjectile(*projectile, *state);
+    ASSERT_TRUE(projectile->awaiting_map_impact);
+    const auto contact = projectile->particle.position;
+
+    const ConnectionMetadata sender{ .connection_id = 0, .send_message_to_connection = {} };
+    NetworkEventDispatcher dispatcher({
+      std::make_shared<ProjectileSpawnNetworkEventHandler>(world, client),
+      std::make_shared<ProjectilePhysicsNetworkEventHandler>(world, client),
+    });
+    ASSERT_EQ(dispatcher.ProcessNetworkMessage(
+                sender,
+                { NetworkEvent::ProjectileSpawn,
+                  ProtocolConversions::ToProjectileSpawnPacket(
+                    params.id, ProjectileSpawnedEvent{ params }) })
+                .first,
+              NetworkEventDispatchResult::Success);
+    ASSERT_EQ(state->GetBulletsCount(), 1U);
+    EXPECT_EQ(projectile->id, params.id);
+    EXPECT_FALSE(projectile->predicted);
+    EXPECT_TRUE(projectile->awaiting_map_impact);
+    EXPECT_EQ(projectile->particle.position, contact);
+    EXPECT_EQ(projectile->particle.old_position, contact);
+
+    ASSERT_EQ(dispatcher.ProcessNetworkMessage(
+                sender,
+                { NetworkEvent::ProjectilePhysics,
+                  ProjectilePhysicsPacket{ .kind = ProjectileEventKind::ProjectileRicocheted,
+                                           .projectile_id = params.id,
+                                           .tick = 11,
+                                           .position_x = contact.x,
+                                           .position_y = contact.y,
+                                           .velocity_after_x = -12.0F,
+                                           .normal_x = -1.0F,
+                                           .has_collision = true } })
+                .first,
+              NetworkEventDispatchResult::Success);
+    EXPECT_FALSE(projectile->awaiting_map_impact);
+    EXPECT_LT(projectile->particle.position.x, contact.x);
+    BulletPhysics::AdvanceReplicatedProjectile(*projectile, *state);
+    EXPECT_FALSE(projectile->awaiting_map_impact);
+    EXPECT_LT(projectile->particle.position.x, contact.x - 10.0F);
 }
 
 TEST(FullClientServerReconciliationTest, WeaponMismatchForcesCorrectionDespiteAccuratePosition)

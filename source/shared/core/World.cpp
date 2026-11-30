@@ -205,6 +205,11 @@ public:
             }
         });
 
+        // Only a live world tick commits predicted projectiles.
+        for (const auto& params : bullet_emitter) {
+            state_manager_->EnqueueNewProjectile(params);
+        }
+
         state_manager_->TransformBullets([&](auto& bullet) {
             BulletPhysics::UpdateBullet(
               *physics_events_, bullet, state_manager_->GetMap(), *state_manager_);
@@ -217,7 +222,8 @@ public:
                 should_spawn_projectile = pre_projectile_spawn_callback_(bullet_params);
             }
 
-            if (should_spawn_projectile && state_manager_->CreateProjectile(bullet_params)) {
+            if (should_spawn_projectile && state_manager_->CreateProjectile(bullet_params) &&
+                !bullet_params.predicted) {
                 pending_simulation_events_.push_back(ProjectileSpawnedEvent{
                   .bullet_params = bullet_params,
                 });

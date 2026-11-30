@@ -58,6 +58,8 @@ ProjectileSpawnPacket ToProjectileSpawnPacket(std::uint32_t projectile_id,
         .spawn_tick = event.bullet_params.spawn_tick,
         .derived = event.bullet_params.derived,
         .realistic = event.bullet_params.realistic,
+        .input_sequence_id = event.bullet_params.input_sequence_id,
+        .input_projectile_ordinal = event.bullet_params.input_projectile_ordinal,
     };
 }
 
@@ -82,6 +84,8 @@ ProjectileSpawnedEvent ToProjectileSpawnedEvent(const ProjectileSpawnPacket& pac
             .spawn_tick = packet.spawn_tick,
             .derived = packet.derived,
             .realistic = packet.realistic,
+            .input_sequence_id = packet.input_sequence_id,
+            .input_projectile_ordinal = packet.input_projectile_ordinal,
           },
     };
 }

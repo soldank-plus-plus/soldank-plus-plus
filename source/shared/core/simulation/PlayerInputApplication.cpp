@@ -10,6 +10,8 @@ export namespace Soldank
 {
 void ApplyPlayerInputCommand(StateManager& state_manager, const PlayerInputCommand& command)
 {
+    auto& soldier = state_manager.GetSoldier(command.soldier_id);
+    soldier.SetProjectileInputSequence(command.input_sequence_id);
     state_manager.SoldierControlApply(
       command.soldier_id,
       [&](const Soldier& /*soldier*/, Control& control) { control = command.control; });

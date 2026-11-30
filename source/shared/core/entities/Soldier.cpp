@@ -119,6 +119,8 @@ struct Soldier
         projectile_pushes.clear();
         projectile_push_history.clear();
         latest_authoritative_tick.reset();
+        projectile_input_sequence.reset();
+        projectile_input_ordinal = 0;
         position_history.clear();
         active = false;
         dead_meat = true;
@@ -334,6 +336,16 @@ struct Soldier
     std::shared_ptr<ParticleSystem> skeleton;
     std::shared_ptr<AnimationState> legs_animation;
     std::shared_ptr<AnimationState> body_animation;
+    void SetProjectileInputSequence(std::optional<std::uint32_t> sequence)
+    {
+        if (projectile_input_sequence != sequence) {
+            projectile_input_sequence = sequence;
+            projectile_input_ordinal = 0;
+        }
+    }
+
+    std::optional<std::uint32_t> projectile_input_sequence;
+    std::uint32_t projectile_input_ordinal{};
     Control control{};
     std::uint32_t weapon_generation{};
     std::uint8_t active_weapon{};

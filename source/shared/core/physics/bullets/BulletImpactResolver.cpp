@@ -49,7 +49,7 @@ void Ricochet(Bullet& bullet, const BulletCollisionResult& collision)
     ++bullet.ricochet_count;
     bullet.particle.SetVelocity(velocity * (25.0F / 35.0F) +
                                 normal * glm::length(velocity) * (10.0F / 35.0F));
-    bullet.particle.position = collision.position + normal * 0.01F;
+    bullet.particle.position = collision.position + normal * PROJECTILE_MAP_REBOUND_OFFSET;
     bullet.particle.old_position = bullet.particle.position;
 }
 
@@ -60,7 +60,7 @@ void Bounce(Bullet& bullet, const BulletCollisionResult& collision)
 
     bullet.particle.SetVelocity((velocity - 2.0F * glm::dot(velocity, normal) * normal) *
                                 GRENADE_SURFACE_COEFFICIENT);
-    bullet.particle.position = collision.position + normal * 0.01F;
+    bullet.particle.position = collision.position + normal * PROJECTILE_MAP_REBOUND_OFFSET;
     bullet.particle.old_position = bullet.particle.position;
 }
 
