@@ -141,6 +141,8 @@ jobs:
         run: |
           mkdir Soldank++
           cp -a bin/. Soldank++/
+          cp -a build/clang-ninja-release-all/daslib Soldank++/
+          test -r Soldank++/daslib/builtin.das
           tar -czvf Soldank++-latest-linux-x64.tar.gz Soldank++
 
       - uses: actions/upload-artifact@v4
@@ -287,6 +289,10 @@ jobs:
         run: |
           mkdir Soldank++
           Copy-Item -Path build/msvc-ninja-release-all/bin/* -Destination Soldank++ -Recurse
+          Copy-Item -Path build/msvc-ninja-release-all/daslib -Destination Soldank++ -Recurse
+          if (-not (Test-Path -LiteralPath Soldank++/daslib/builtin.das -PathType Leaf)) {
+            throw "Release is missing daslib/builtin.das"
+          }
           Compress-Archive -Path Soldank++ -Destination Soldank++-latest-win32-x64.zip
 
       - uses: actions/upload-artifact@v4
