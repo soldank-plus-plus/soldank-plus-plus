@@ -44,15 +44,7 @@ public:
                 if (api_endpoint.ends_with("/")) {
                     api_endpoint.pop_back();
                 }
-#ifdef CPPHTTPLIB_OPENSSL_SUPPORT
-                if (protocol == "https") {
-                    protocol = "https://";
-                } else {
-#endif
-                    protocol = "http://";
-#ifdef CPPHTTPLIB_OPENSSL_SUPPORT
-                }
-#endif
+                protocol = protocol == "https" ? "https://" : "http://";
                 http_clients_.push_back(
                   { Httplib::Client(std::string{ protocol }.append(scheme_host_port)),
                     api_endpoint });

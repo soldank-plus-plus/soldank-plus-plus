@@ -34,7 +34,10 @@
         "server": {
             "description": "Build server dependencies.",
             "dependencies": [
-                "cpp-httplib"
+                {
+                    "name": "cpp-httplib",
+                    "features": ["openssl"]
+                }
             ]
         },
         "tests": {
