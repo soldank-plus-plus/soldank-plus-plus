@@ -548,7 +548,7 @@ void BulletRenderer::RenderEffect(const glm::mat4& transform,
                     data = &big_smoke2_sprite_;
                     break;
             }
-            // soldatbase mod.ini DefaultScale=4.5; preserve the frame's native aspect ratio.
+            // OpenSoldat mod.ini DefaultScale=4.5; preserve the frame's native aspect ratio.
             DrawSprite(transform, *data, sprite.position, 0.0F, sprite.scale / 4.5F, sprite.color);
         }
         return;

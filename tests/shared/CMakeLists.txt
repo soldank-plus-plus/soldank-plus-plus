@@ -153,7 +153,7 @@ if (BUILD_SERVER_ENABLED)
     add_test(ServerCommandQueuesTest ServerCommandQueuesTest)
 endif()
 
-file(GLOB_RECURSE ANIMATION_FILE_PATHS ${soldatbase_SOURCE_DIR}/shared/anims/*.poa)
+file(GLOB_RECURSE ANIMATION_FILE_PATHS ${spp_assets_SOURCE_DIR}/anims/*.poa)
 foreach(ANIMATION_FILE_PATH ${ANIMATION_FILE_PATHS})
     cmake_path(GET ANIMATION_FILE_PATH FILENAME ANIMATION_FILE)
     add_custom_command(TARGET MovementTest POST_BUILD
@@ -162,7 +162,7 @@ foreach(ANIMATION_FILE_PATH ${ANIMATION_FILE_PATHS})
             "$<TARGET_FILE_DIR:MovementTest>/anims/${ANIMATION_FILE}") 
 endforeach()
 
-file(GLOB_RECURSE OBJECT_FILE_PATHS ${soldatbase_SOURCE_DIR}/shared/objects/*.po)
+file(GLOB_RECURSE OBJECT_FILE_PATHS ${spp_assets_SOURCE_DIR}/objects/*.po)
 foreach(OBJECT_FILE_PATH ${OBJECT_FILE_PATHS})
     cmake_path(GET OBJECT_FILE_PATH FILENAME OBJECT_FILE)
     add_custom_command(TARGET MovementTest POST_BUILD
@@ -173,24 +173,24 @@ endforeach()
 
 add_custom_command(TARGET MovementTest POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_if_different
-        "${soldatbase_SOURCE_DIR}/shared/weapons.ini"
+        "${spp_assets_SOURCE_DIR}/weapons.ini"
         "$<TARGET_FILE_DIR:MovementTest>/weapons.ini") 
 
 add_custom_command(TARGET MovementTest POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_if_different
-        "${soldatbase_SOURCE_DIR}/shared/weapons_realistic.ini"
+        "${spp_assets_SOURCE_DIR}/weapons_realistic.ini"
         "$<TARGET_FILE_DIR:MovementTest>/weapons_realistic.ini") 
 
 add_custom_command(TARGET StateManagerTest POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:StateManagerTest>/objects"
     COMMAND ${CMAKE_COMMAND} -E copy_if_different
-        "${soldatbase_SOURCE_DIR}/shared/objects/gostek.po"
+        "${spp_assets_SOURCE_DIR}/objects/gostek.po"
         "$<TARGET_FILE_DIR:StateManagerTest>/objects/gostek.po"
     COMMAND ${CMAKE_COMMAND} -E copy_if_different
-        "${soldatbase_SOURCE_DIR}/shared/objects/karabin.po"
+        "${spp_assets_SOURCE_DIR}/objects/karabin.po"
         "$<TARGET_FILE_DIR:StateManagerTest>/objects/karabin.po"
     COMMAND ${CMAKE_COMMAND} -E copy_if_different
-        "${soldatbase_SOURCE_DIR}/shared/weapons.ini"
+        "${spp_assets_SOURCE_DIR}/weapons.ini"
         "$<TARGET_FILE_DIR:StateManagerTest>/weapons.ini")
 
 add_executable(WeaponSimulationTest core/physics/WeaponSimulationTest.cpp)
@@ -200,13 +200,13 @@ add_test(NAME WeaponSimulationTest COMMAND WeaponSimulationTest)
 set_tests_properties(WeaponSimulationTest PROPERTIES WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}")
 add_custom_command(TARGET WeaponSimulationTest POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory
-        "${soldatbase_SOURCE_DIR}/shared/anims" "$<TARGET_FILE_DIR:WeaponSimulationTest>/anims"
+        "${spp_assets_SOURCE_DIR}/anims" "$<TARGET_FILE_DIR:WeaponSimulationTest>/anims"
     COMMAND ${CMAKE_COMMAND} -E copy_directory
-        "${soldatbase_SOURCE_DIR}/shared/objects" "$<TARGET_FILE_DIR:WeaponSimulationTest>/objects"
+        "${spp_assets_SOURCE_DIR}/objects" "$<TARGET_FILE_DIR:WeaponSimulationTest>/objects"
     COMMAND ${CMAKE_COMMAND} -E copy_if_different
-        "${soldatbase_SOURCE_DIR}/shared/weapons.ini" "$<TARGET_FILE_DIR:WeaponSimulationTest>/weapons.ini"
+        "${spp_assets_SOURCE_DIR}/weapons.ini" "$<TARGET_FILE_DIR:WeaponSimulationTest>/weapons.ini"
     COMMAND ${CMAKE_COMMAND} -E copy_if_different
-        "${soldatbase_SOURCE_DIR}/shared/weapons_realistic.ini" "$<TARGET_FILE_DIR:WeaponSimulationTest>/weapons_realistic.ini")
+        "${spp_assets_SOURCE_DIR}/weapons_realistic.ini" "$<TARGET_FILE_DIR:WeaponSimulationTest>/weapons_realistic.ini")
 
 foreach(PolygonTest IN ITEMS PolygonCollisionPolicyTest PolygonBackgroundStateTest PolygonSurfaceResponseTest PolygonContactEffectsTest PolygonSimulationTest)
     if(PolygonTest MATCHES "Policy|Background")

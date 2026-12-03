@@ -1,5 +1,5 @@
 set(MAP_EDITOR_TEST_DATA_DIR "${CMAKE_CURRENT_BINARY_DIR}/map_editor_test_data")
-set(MAP_EDITOR_TEST_DATA_VERSION 3)
+set(MAP_EDITOR_TEST_DATA_VERSION 4)
 set(MAP_EDITOR_TEST_DATA_STAMP
   "${MAP_EDITOR_TEST_DATA_DIR}/assets-v${MAP_EDITOR_TEST_DATA_VERSION}.stamp")
 
@@ -9,34 +9,34 @@ add_custom_command(
   COMMAND ${CMAKE_COMMAND} -E make_directory "${MAP_EDITOR_TEST_DATA_DIR}/textures"
   COMMAND ${CMAKE_COMMAND} -E make_directory "${MAP_EDITOR_TEST_DATA_DIR}/scenery-gfx"
   COMMAND ${CMAKE_COMMAND} -E copy_if_different
-    "${soldatbase_SOURCE_DIR}/shared/weapons.ini"
+    "${spp_assets_SOURCE_DIR}/weapons.ini"
     "${MAP_EDITOR_TEST_DATA_DIR}/weapons.ini"
   COMMAND ${CMAKE_COMMAND} -E copy_if_different
-    "${soldatbase_SOURCE_DIR}/shared/weapons_realistic.ini"
+    "${spp_assets_SOURCE_DIR}/weapons_realistic.ini"
     "${MAP_EDITOR_TEST_DATA_DIR}/weapons_realistic.ini"
   COMMAND ${CMAKE_COMMAND} -E copy_directory
-    "${soldatbase_SOURCE_DIR}/shared/anims"
+    "${spp_assets_SOURCE_DIR}/anims"
     "${MAP_EDITOR_TEST_DATA_DIR}/anims"
   COMMAND ${CMAKE_COMMAND} -E copy_directory
-    "${soldatbase_SOURCE_DIR}/shared/objects"
+    "${spp_assets_SOURCE_DIR}/objects"
     "${MAP_EDITOR_TEST_DATA_DIR}/objects"
   COMMAND ${CMAKE_COMMAND} -E copy_if_different
-    "${soldatbase_SOURCE_DIR}/play-regular.ttf"
+    "${spp_assets_SOURCE_DIR}/play-regular.ttf"
     "${MAP_EDITOR_TEST_DATA_DIR}/play-regular.ttf"
   COMMAND ${CMAKE_COMMAND} -E copy_if_different
-    "${soldatbase_SOURCE_DIR}/shared/textures/malina.png"
+    "${spp_assets_SOURCE_DIR}/textures/malina.png"
     "${MAP_EDITOR_TEST_DATA_DIR}/textures/malina.png"
   COMMAND ${CMAKE_COMMAND} -E copy_if_different
-    "${soldatbase_SOURCE_DIR}/shared/scenery-gfx/rir-hotel2.png"
+    "${spp_assets_SOURCE_DIR}/scenery-gfx/rir-hotel2.png"
     "${MAP_EDITOR_TEST_DATA_DIR}/scenery-gfx/rir-hotel2.png"
   COMMAND ${CMAKE_COMMAND} -E touch "${MAP_EDITOR_TEST_DATA_STAMP}"
   DEPENDS
-    "${soldatbase_SOURCE_DIR}/shared/weapons.ini"
-    "${soldatbase_SOURCE_DIR}/shared/weapons_realistic.ini"
-    "${soldatbase_SOURCE_DIR}/shared/objects/gostek.po"
-    "${soldatbase_SOURCE_DIR}/play-regular.ttf"
-    "${soldatbase_SOURCE_DIR}/shared/textures/malina.png"
-    "${soldatbase_SOURCE_DIR}/shared/scenery-gfx/rir-hotel2.png"
+    "${spp_assets_SOURCE_DIR}/weapons.ini"
+    "${spp_assets_SOURCE_DIR}/weapons_realistic.ini"
+    "${spp_assets_SOURCE_DIR}/objects/gostek.po"
+    "${spp_assets_SOURCE_DIR}/play-regular.ttf"
+    "${spp_assets_SOURCE_DIR}/textures/malina.png"
+    "${spp_assets_SOURCE_DIR}/scenery-gfx/rir-hotel2.png"
   VERBATIM
 )
 add_custom_target(MapEditorTestData DEPENDS "${MAP_EDITOR_TEST_DATA_STAMP}")
@@ -116,7 +116,7 @@ if (UNIX AND NOT APPLE AND NOT CMAKE_SYSTEM_NAME STREQUAL "Emscripten")
     AddTestOptionsAndLibraries(VisualEffectsRenderingTest)
     add_test(NAME VisualEffectsRenderingTest COMMAND VisualEffectsRenderingTest)
     set_tests_properties(VisualEffectsRenderingTest PROPERTIES
-      WORKING_DIRECTORY "${soldatbase_SOURCE_DIR}/shared"
+      WORKING_DIRECTORY "${spp_assets_SOURCE_DIR}"
       ENVIRONMENT "LIBGL_ALWAYS_SOFTWARE=1;EGL_PLATFORM=surfaceless;MESA_SHADER_CACHE_DISABLE=true"
     )
   endif()

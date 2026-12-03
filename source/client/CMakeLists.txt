@@ -304,32 +304,11 @@ if (BUILD_WEBASM_CLIENT_TRANSPORT AND CMAKE_SYSTEM_NAME STREQUAL "Emscripten")
 
   set(webasm_preload_options)
   if (BUILD_WEBASM_PRELOAD_ASSETS)
-    function(soldank_webasm_preload_directory asset_directory virtual_directory)
-      foreach(asset_root
-          "${CMAKE_SOURCE_DIR}"
-          "${soldatbase_SOURCE_DIR}/shared"
-      )
-        if (EXISTS "${asset_root}/${asset_directory}")
+    function(soldank_webasm_preload asset_path)
+      foreach(asset_root "${CMAKE_SOURCE_DIR}" "${spp_assets_SOURCE_DIR}")
+        if (EXISTS "${asset_root}/${asset_path}")
           list(APPEND webasm_preload_options
-            "SHELL:--preload-file ${asset_root}/${asset_directory}@/${virtual_directory}"
-          )
-          set(webasm_preload_options "${webasm_preload_options}" PARENT_SCOPE)
-          return()
-        endif()
-      endforeach()
-    endfunction()
-
-    function(soldank_webasm_preload_file asset_file virtual_file)
-      foreach(asset_root
-          "${CMAKE_SOURCE_DIR}"
-          "${soldatbase_SOURCE_DIR}"
-          "${soldatbase_SOURCE_DIR}/shared"
-          "${soldatbase_SOURCE_DIR}/shared/objects"
-          "${soldatbase_SOURCE_DIR}/client/configs"
-      )
-        if (EXISTS "${asset_root}/${asset_file}")
-          list(APPEND webasm_preload_options
-            "SHELL:--preload-file ${asset_root}/${asset_file}@/${virtual_file}"
+            "SHELL:--preload-file ${asset_root}/${asset_path}@/${asset_path}"
           )
           set(webasm_preload_options "${webasm_preload_options}" PARENT_SCOPE)
           return()
@@ -348,29 +327,18 @@ if (BUILD_WEBASM_CLIENT_TRANSPORT AND CMAKE_SYSTEM_NAME STREQUAL "Emscripten")
         interface-gfx
         objects-gfx
         scenery-gfx
+        objects
     )
-      soldank_webasm_preload_directory("${asset_directory}" "${asset_directory}")
-    endforeach()
-
-    foreach(asset_directory objects)
-      soldank_webasm_preload_directory("${asset_directory}" "${asset_directory}")
+      soldank_webasm_preload("${asset_directory}")
     endforeach()
 
     foreach(asset_file
+        gostek.po
         play-regular.ttf
         weapons.ini
         weapons_realistic.ini
     )
-      soldank_webasm_preload_file("${asset_file}" "${asset_file}")
-    endforeach()
-
-    foreach(asset_file gostek.po)
-      soldank_webasm_preload_file("${asset_file}" "${asset_file}")
-      if (EXISTS "${soldatbase_SOURCE_DIR}/shared/objects/${asset_file}")
-        list(APPEND webasm_preload_options
-          "SHELL:--preload-file ${soldatbase_SOURCE_DIR}/shared/objects/${asset_file}@/objects/${asset_file}"
-        )
-      endif()
+      soldank_webasm_preload("${asset_file}")
     endforeach()
   endif()
 
@@ -395,20 +363,22 @@ endif()
 soldank_target_precompile_headers(client)
 install(TARGETS client DESTINATION ${CMAKE_SOURCE_DIR}/bin)
 
-add_custom_command(TARGET client POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E copy_directory
-        "${soldatbase_SOURCE_DIR}/shared/sfx" "$<TARGET_FILE_DIR:client>/sfx"
-    COMMAND ${CMAKE_COMMAND} -E copy_directory
-        "${soldatbase_SOURCE_DIR}/shared/sparks-gfx" "$<TARGET_FILE_DIR:client>/sparks-gfx"
-    COMMAND ${CMAKE_COMMAND} -E copy_directory
-        "${soldatbase_SOURCE_DIR}/shared/interface-gfx" "$<TARGET_FILE_DIR:client>/interface-gfx")
+if (NOT CMAKE_SYSTEM_NAME STREQUAL "Emscripten" OR BUILD_WEBASM_PRELOAD_ASSETS)
+    add_custom_command(TARGET client POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_directory
+            "${spp_assets_SOURCE_DIR}/sfx" "$<TARGET_FILE_DIR:client>/sfx"
+        COMMAND ${CMAKE_COMMAND} -E copy_directory
+            "${spp_assets_SOURCE_DIR}/sparks-gfx" "$<TARGET_FILE_DIR:client>/sparks-gfx"
+        COMMAND ${CMAKE_COMMAND} -E copy_directory
+            "${spp_assets_SOURCE_DIR}/interface-gfx" "$<TARGET_FILE_DIR:client>/interface-gfx"
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${spp_assets_SOURCE_DIR}/play-regular.ttf" "$<TARGET_FILE_DIR:client>/play-regular.ttf")
+    install(FILES "${spp_assets_SOURCE_DIR}/play-regular.ttf" DESTINATION ${CMAKE_SOURCE_DIR}/bin)
+endif()
 
 add_custom_command(TARGET client POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E copy_if_different
-        "${soldatbase_SOURCE_DIR}/play-regular.ttf" "$<TARGET_FILE_DIR:client>/play-regular.ttf"
     COMMAND ${CMAKE_COMMAND} -E copy_directory
         "${CMAKE_SOURCE_DIR}/assets/fonts" "$<TARGET_FILE_DIR:client>/fonts")
-install(FILES "${soldatbase_SOURCE_DIR}/play-regular.ttf" DESTINATION ${CMAKE_SOURCE_DIR}/bin)
 install(DIRECTORY "${CMAKE_SOURCE_DIR}/assets/fonts" DESTINATION ${CMAKE_SOURCE_DIR}/bin)
 if (BUILD_WEBASM_CLIENT_TRANSPORT AND CMAKE_SYSTEM_NAME STREQUAL "Emscripten")
     target_link_options(client PRIVATE "SHELL:--preload-file ${CMAKE_SOURCE_DIR}/assets/fonts@/fonts")

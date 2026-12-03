@@ -50,6 +50,11 @@ And indirectly (some of the above packages use those) on:
 - [libpng](https://github.com/pnggroup/libpng)
 - [BZip2](https://sourceware.org/bzip2/)
 
+## Installing game assets
+
+Download `soldankpp-assets.zip` from the [spp-assets v0.2 release](https://github.com/soldank-plus-plus/spp-assets/releases/tag/v0.2).
+Extract it into the directory containing the Soldank++ executables and run the game from that directory.
+
 ## Building
 Recommended to build using [vcpkg](https://github.com/microsoft/vcpkg) to prepare
 the package [GameNetworkingSockets](https://github.com/ValveSoftware/GameNetworkingSockets)

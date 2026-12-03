@@ -355,14 +355,14 @@ TEST(WeaponParametersTest, PinnedNormalAndRealisticTimingFixtures)
         int normal_reload;
         int realistic_reload;
     };
-    // Fixtures from the pinned soldatbase INIs, in OpenSoldat's 60 Hz tick units.
+    // Fixtures from the spp-assets v0.2 INIs, in OpenSoldat's 60 Hz tick units.
     const std::vector<Fixture> fixtures{
         { WeaponType::DesertEagles, 7, 7, 24, 27, 0, 0, 87, 106 },
         { WeaponType::MP5, 30, 30, 6, 6, 0, 0, 105, 110 },
-        { WeaponType::Ak74, 35, 35, 10, 11, 0, 0, 165, 158 },
+        { WeaponType::Ak74, 40, 35, 11, 11, 0, 0, 150, 158 },
         { WeaponType::SteyrAUG, 25, 30, 7, 7, 0, 0, 125, 126 },
         { WeaponType::Spas12, 7, 7, 32, 35, 0, 0, 175, 175 },
-        { WeaponType::Ruger77, 4, 4, 45, 52, 0, 0, 78, 104 },
+        { WeaponType::Ruger77, 4, 4, 39, 52, 0, 0, 84, 104 },
         { WeaponType::M79, 1, 1, 6, 6, 0, 0, 178, 173 },
         { WeaponType::Barrett, 10, 10, 225, 200, 19, 16, 70, 170 },
         { WeaponType::Minimi, 50, 50, 9, 10, 0, 0, 250, 261 },

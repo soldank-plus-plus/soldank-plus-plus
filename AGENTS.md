@@ -29,7 +29,7 @@ CMake options are defined in root CMakeLists.txt file.
 
 Artifacts land in `build/<Build_type>/bin/<Config>/` (POSIX) or `build/<Build_type>/bin/` (MSVC); `install` copies them to `./bin/`.
 
-CPM (`cmake/CPM.cmake`) downloads two external dependencies at configure time: `soldatbase` (game assets — animations under `shared/anims/*.poa`, `shared/objects/*.po`, weapon INIs) and `daScript` (server-only).
+CPM (`cmake/CPM.cmake`) downloads the `spp-assets` v0.2 runtime ZIP for asset-consuming builds and tests. The extracted archive has `anims/`, `objects/`, and weapon INIs at its root. CPM also downloads `daScript` for server builds.
 
 ## Tests
 
@@ -41,7 +41,7 @@ ctest -R MapTest                                # one test by name
 ./bin/Debug/MapTest --gtest_filter=Foo.Bar      # run a single GTest case directly
 ```
 
-`MovementTest` is declared but its `add_test()` is commented out — it runs a full soldier-movement simulation against the `SoldierMovementSimulation` module and copies `.poa`/`.po`/`weapons*.ini` from `soldatbase` into its working directory via `POST_BUILD` steps. Run it directly from its build output dir, not from an arbitrary cwd.
+`MovementTest` runs a full soldier-movement simulation and copies `.poa`/`.po`/`weapons*.ini` from `spp-assets` into its build output directory via `POST_BUILD` steps.
 
 Shared GTest helpers live in `tests/testing_frameworks/shared_lib_testing/` (linked as `shared_lib_testing_framework`).
 

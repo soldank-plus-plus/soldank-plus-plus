@@ -320,10 +320,14 @@ if (CMAKE_SYSTEM_NAME STREQUAL "Emscripten")
     )
 endif()
 
-if (BUILD_TESTS_ENABLED OR BUILD_WEBASM_CLIENT)
+if (BUILD_TESTS_ENABLED OR BUILD_MOVEMENT_SCENARIO_PLAYER OR
+    (BUILD_CLIENT_ENABLED AND
+     (NOT CMAKE_SYSTEM_NAME STREQUAL "Emscripten" OR BUILD_WEBASM_PRELOAD_ASSETS)))
     CPMAddPackage(
-        NAME soldatbase
-        URL https://github.com/nedik/soldat-base/archive/55c6867a943a6ffc62a57b46eb7742c2e39766aa.tar.gz
+        NAME spp_assets
+        URL https://github.com/soldank-plus-plus/spp-assets/releases/download/v0.2/soldankpp-assets.zip
+        URL_HASH SHA256=481dea98da207365e6e9e0b63d4aadd355097d732d048c5166adbe8298b50c6a
+        DOWNLOAD_ONLY YES
     )
 endif()
 
