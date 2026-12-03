@@ -321,8 +321,7 @@ if (CMAKE_SYSTEM_NAME STREQUAL "Emscripten")
 endif()
 
 if (BUILD_TESTS_ENABLED OR BUILD_MOVEMENT_SCENARIO_PLAYER OR
-    (BUILD_CLIENT_ENABLED AND
-     (NOT CMAKE_SYSTEM_NAME STREQUAL "Emscripten" OR BUILD_WEBASM_PRELOAD_ASSETS)))
+    (CMAKE_SYSTEM_NAME STREQUAL "Emscripten" AND BUILD_WEBASM_PRELOAD_ASSETS))
     CPMAddPackage(
         NAME spp_assets
         URL https://github.com/soldank-plus-plus/spp-assets/releases/download/v0.2/soldankpp-assets.zip

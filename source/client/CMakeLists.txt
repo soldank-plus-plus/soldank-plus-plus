@@ -363,7 +363,7 @@ endif()
 soldank_target_precompile_headers(client)
 install(TARGETS client DESTINATION ${CMAKE_SOURCE_DIR}/bin)
 
-if (NOT CMAKE_SYSTEM_NAME STREQUAL "Emscripten" OR BUILD_WEBASM_PRELOAD_ASSETS)
+if (CMAKE_SYSTEM_NAME STREQUAL "Emscripten" AND BUILD_WEBASM_PRELOAD_ASSETS)
     add_custom_command(TARGET client POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_directory
             "${spp_assets_SOURCE_DIR}/sfx" "$<TARGET_FILE_DIR:client>/sfx"
@@ -373,7 +373,6 @@ if (NOT CMAKE_SYSTEM_NAME STREQUAL "Emscripten" OR BUILD_WEBASM_PRELOAD_ASSETS)
             "${spp_assets_SOURCE_DIR}/interface-gfx" "$<TARGET_FILE_DIR:client>/interface-gfx"
         COMMAND ${CMAKE_COMMAND} -E copy_if_different
             "${spp_assets_SOURCE_DIR}/play-regular.ttf" "$<TARGET_FILE_DIR:client>/play-regular.ttf")
-    install(FILES "${spp_assets_SOURCE_DIR}/play-regular.ttf" DESTINATION ${CMAKE_SOURCE_DIR}/bin)
 endif()
 
 add_custom_command(TARGET client POST_BUILD
