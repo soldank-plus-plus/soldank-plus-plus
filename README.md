@@ -53,6 +53,45 @@ command line, run `./server --port 24000` or `./server -p 24000`.
 The Docker entrypoint passes `SOLDANK_PORT` as `--port` when you supply no
 arguments after the image name.
 
+### Override files with Docker Compose
+
+Use read-only bind mounts under the service's `volumes` to replace files or
+directories under `/opt/soldank`. Keep only the entries you need in your
+`compose.yml`.
+
+```yaml
+services:
+  soldank:
+    image: soldankpp/server:latest
+    restart: unless-stopped
+    ports:
+      - "23073:23073/udp"
+    volumes:
+      - type: bind
+        source: ./lobby_servers.txt
+        target: /opt/soldank/lobby_servers.txt
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./maps
+        target: /opt/soldank/maps
+        read_only: true
+        bind:
+          create_host_path: false
+```
+
+Create the host paths next to `compose.yml` and make them readable by the
+container user (UID 10001), then run `docker compose up -d`.
+
+Mounting the whole `maps` directory hides the bundled maps. Include
+`ctf_Ash.pms` or set `Map` or `Map_Rotation` under `[GAME]` in a mounted
+`soldat.ini` to use your own maps. To keep the bundled maps and add or replace
+just one, mount the individual `.pms` file under `/opt/soldank/maps/`.
+To replace all assets, mount each asset directory or root-level asset file you
+want to replace. A mount over `/opt/soldank` would also hide the server binary
+and entrypoint. [Docker bind mount documentation](https://docs.docker.com/engine/storage/bind-mounts/)
+
 ## Requirements
 The project uses some of the features from C++23 standard, such as: ranges::contains or std::format.
 Therefore, the minimum versions of the main compilers are:
