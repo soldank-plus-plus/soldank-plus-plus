@@ -6,6 +6,7 @@ module;
 #include <string>
 #include <cstdint>
 #include <sstream>
+#include <optional>
 
 export module Application.ServerConfigLoader;
 
@@ -19,7 +20,8 @@ export namespace Soldank
 class ServerConfigLoader
 {
 public:
-    static ServerConfig Load(const char* file_path = "soldat.ini")
+    static ServerConfig Load(std::optional<std::uint16_t> port_override,
+                             const char* file_path = "soldat.ini")
     {
         SimpleIni::CSimpleIniA ini_config;
         const SimpleIni::SI_Error rc = ini_config.LoadFile(file_path);
@@ -29,11 +31,13 @@ public:
         }
 
         ServerConfig config;
-        config.server_port = static_cast<std::uint16_t>(ini_config.GetLongValue("NETWORK", "Port"));
-        if (config.server_port == 0) {
-            Spdlog::critical("Error: Port can't be 0");
-            throw std::runtime_error("server port can't be 0");
+        const long port =
+          port_override ? *port_override : ini_config.GetLongValue("NETWORK", "Port");
+        if (port < 1 || port > std::numeric_limits<std::uint16_t>::max()) {
+            Spdlog::critical("Server port must be from 1 to 65535");
+            throw std::runtime_error("Server port must be from 1 to 65535");
         }
+        config.server_port = static_cast<std::uint16_t>(port);
 
         const char* server_name_cstr = ini_config.GetValue("NETWORK", "Server_Name");
         if (server_name_cstr == nullptr) {

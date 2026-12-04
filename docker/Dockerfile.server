@@ -1,0 +1,12 @@
+FROM ubuntu:26.04
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates libstdc++6 \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /opt/soldank
+COPY --chown=10001:10001 . .
+
+USER 10001:10001
+EXPOSE 23073/udp
+ENTRYPOINT ["./server-entrypoint.sh"]

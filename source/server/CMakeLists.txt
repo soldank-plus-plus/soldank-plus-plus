@@ -7,6 +7,7 @@ set(server_lib_modules
     chat/ChatService.cpp
     networking/event_handlers/ChatSendRequestNetworkEventHandler.cpp
     application/Application.cpp
+    application/LaunchParameters.cpp
     application/ServerBootstrap.cpp
     application/ServerConfig.cpp
     application/ServerConfigLoader.cpp

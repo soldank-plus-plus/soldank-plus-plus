@@ -150,6 +150,82 @@ jobs:
           name: linux-release
           path: Soldank++-latest-linux-x64.tar.gz
 
+      - name: Package server image files
+        run: |
+          cache=build/clang-ninja-release-all/CMakeCache.txt
+          dascript="$(sed -n 's/^CPM_PACKAGE_dascript_SOURCE_DIR:INTERNAL=//p' "$cache")"
+          test -d "$dascript"
+
+          context="$(mktemp -d)"
+          install -m 755 Soldank++/server "$context/server"
+          install -m 755 docker/server-entrypoint.sh "$context/server-entrypoint.sh"
+          cp -a Soldank++/daslib "$context/"
+          curl --fail --location --retry 3 --output soldankpp-assets.zip \
+            https://github.com/soldank-plus-plus/spp-assets/releases/download/v0.2/soldankpp-assets.zip
+          echo '481dea98da207365e6e9e0b63d4aadd355097d732d048c5166adbe8298b50c6a  soldankpp-assets.zip' | sha256sum --check
+          unzip -q soldankpp-assets.zip -d "$context"
+          cp docker/server.ini "$context/soldat.ini"
+          touch "$context/lobby_servers.txt"
+          install -Dm644 LICENSE.md "$context/licenses/Soldank++.md"
+          install -Dm644 "$dascript/LICENSE" "$context/licenses/daScript.txt"
+          chmod -R a+rX "$context"
+          tar -czf server-image-files.tar.gz -C "$context" .
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: server-image-files
+          path: server-image-files.tar.gz
+          retention-days: 1
+
+  publish-server-image:
+    needs: linux-release
+    runs-on: ubuntu-26.04
+    env:
+      IMAGE: soldankpp/server
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: server-image-files
+
+      - name: Build server image
+        run: |
+          context="$(mktemp -d)"
+          tar -xzf server-image-files.tar.gz -C "$context"
+          docker build --pull --file docker/Dockerfile.server --tag "$IMAGE:$GITHUB_SHA" "$context"
+
+      - name: Smoke-test server image
+        run: |
+          port=24000
+          container="$(docker run --detach --env "SOLDANK_PORT=$port" "$IMAGE:$GITHUB_SHA")"
+          trap 'docker logs "$container"; docker rm -f "$container" >/dev/null' EXIT
+          for attempt in {1..30}; do
+            test "$(docker inspect --format '{{.State.Running}}' "$container")" = true
+            logs="$(docker logs "$container" 2>&1)"
+            if grep -Fq 'Failed to listen' <<< "$logs"; then
+              exit 1
+            fi
+            if grep -Fq 'Server started!' <<< "$logs"; then
+              docker exec "$container" grep -Eq ":$(printf '%04X' "$port") " /proc/net/udp /proc/net/udp6
+              exit 0
+            fi
+            sleep 1
+          done
+          exit 1
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v4
+        with:
+          username: soldankpp
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Push server image
+        run: |
+          docker push "$IMAGE:$GITHUB_SHA"
+          docker tag "$IMAGE:$GITHUB_SHA" "$IMAGE:latest"
+          docker push "$IMAGE:latest"
+
   windows-release:
     runs-on: windows-2022
     env:
@@ -309,6 +385,8 @@ jobs:
       
       - name: Download artifacts
         uses: actions/download-artifact@v4
+        with:
+          pattern: '*-release'
 
       - name: Upload release
         env:

@@ -18,6 +18,41 @@ C++23 implementation of [OpenSoldat](https://github.com/opensoldat/opensoldat) g
 # Screenshot
 ![screenshot](https://www.dropbox.com/scl/fi/i9yp7clwdossl0j3p3myh/soldank-plus-plus.png?rlkey=oysbty3186yz3jc3mkj2fela9&raw=1)
 
+## Host a server with Docker
+
+On a host with Docker installed, start the Soldank++ server in the background:
+
+```sh
+docker run -d --name soldank-server --restart unless-stopped \
+  -p 23073:23073/udp soldankpp/server:latest
+```
+
+In the game client, connect to your host's IP address on port `23073`. For
+players outside your local network, allow inbound UDP traffic on that port and
+forward it to the Docker host if it's behind a router.
+
+Set `SOLDANK_PORT` to change the server's UDP listen port. Publish the same port
+on the host so players can connect using the port advertised to the lobby.
+
+```sh
+docker run -d --name soldank-server --restart unless-stopped \
+  -e SOLDANK_PORT=24000 -p 24000:24000/udp soldankpp/server:latest
+```
+
+Use `docker logs -f soldank-server` to view the logs and
+`docker stop soldank-server` to stop the server. To use your own
+`soldat.ini`, add this option before the image name in the run command:
+
+```sh
+--mount "type=bind,source=$(pwd)/soldat.ini,target=/opt/soldank/soldat.ini,readonly"
+```
+
+Use [the bundled server config](docker/server.ini) as a starting point.
+The server reads `Port` from `soldat.ini` by default. To override it on the
+command line, run `./server --port 24000` or `./server -p 24000`.
+The Docker entrypoint passes `SOLDANK_PORT` as `--port` when you supply no
+arguments after the image name.
+
 ## Requirements
 The project uses some of the features from C++23 standard, such as: ranges::contains or std::format.
 Therefore, the minimum versions of the main compilers are:

@@ -41,8 +41,8 @@ namespace Soldank
 export class Application
 {
 public:
-    Application()
-        : config_(ServerConfigLoader::Load())
+    explicit Application(std::optional<std::uint16_t> port_override = std::nullopt)
+        : config_(ServerConfigLoader::Load(port_override))
         , bootstrap_(std::make_unique<ServerBootstrap>())
         , world_(std::make_shared<World>())
         , server_state_(std::make_shared<ServerState>())
