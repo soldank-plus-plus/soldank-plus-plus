@@ -128,12 +128,14 @@ public:
     {
         const InputSnapshot input_snapshot = window_.GetPlatformInput().CreateSnapshot(
           GetMouseScreenPosition(), GetMouseMapPosition());
+        const auto& editor_state = client_state_.map_editor_state;
+        const bool modal_open =
+          editor_state.is_play_test_escape_menu_open || editor_state.is_modal_or_popup_open;
         for (const auto& change : input_snapshot.key_changes) {
             if (change.key == GLFW_KEY_GRAVE_ACCENT && change.action == GLFW_PRESS &&
                 change.modifiers == 0 &&
                 (client_state_.console.open ||
-                 (!client_state_.chat.open && IsGameplayActive() &&
-                  !client_state_.map_editor_state.is_modal_or_popup_open))) {
+                 (!client_state_.chat.open && IsGameplayActive() && !modal_open))) {
                 auto& console = client_state_.console;
                 console.open = !console.open;
                 console.focus_input = console.open;
@@ -144,7 +146,7 @@ public:
         for (const auto& change : input_snapshot.key_changes) {
             const auto channel = GetChatShortcut(change.key, change.action, change.modifiers);
             if (!IsTextOverlayOpen() && IsGameplayActive() && !DebugUI::GetWantTextInput() &&
-                !client_state_.map_editor_state.is_modal_or_popup_open && channel) {
+                !modal_open && channel) {
                 client_state_.chat.Open(*channel);
                 UpdateContext();
                 break;
@@ -177,15 +179,16 @@ public:
             overlay_was_open_ = overlay_open;
             ResetMousePositions();
         }
-        const bool is_ui_captured = overlay_open || DebugUI::GetWantCaptureMouse() ||
-                                    client_state_.map_editor_state.is_mouse_hovering_over_ui ||
-                                    client_state_.map_editor_state.is_modal_or_popup_open;
+        const auto& editor_state = client_state_.map_editor_state;
+        const bool modal_open =
+          editor_state.is_play_test_escape_menu_open || editor_state.is_modal_or_popup_open;
+        const bool is_ui_captured = overlay_open || modal_open || DebugUI::GetWantCaptureMouse() ||
+                                    editor_state.is_mouse_hovering_over_ui;
         if (IsGameplayActive()) {
             UpdateCursorMode(is_ui_captured ? CursorMode::Normal : CursorMode::Locked);
         }
         input_router_.SetActiveContext(client_runtime_.GetInputContext(is_ui_captured));
-        input_router_.SetKeyboardCaptured(overlay_open || DebugUI::GetWantTextInput() ||
-                                          client_state_.map_editor_state.is_modal_or_popup_open);
+        input_router_.SetKeyboardCaptured(overlay_open || modal_open || DebugUI::GetWantTextInput());
     }
 
     void UpdateWindowSize()

@@ -1318,7 +1318,6 @@ void RenderPlayTestEscapeMenu(ClientState& client_state)
       ImGui::GetMainViewport()->GetCenter(), ImGuiCond_Always, { 0.5F, 0.5F });
     if (ImGui::BeginPopupModal("Main menu", nullptr, ImGuiWindowFlags_NoResize)) {
         if (client_state.map_editor_state.is_play_test_escape_menu_open) {
-            client_state.map_editor_state.is_modal_or_popup_open = true;
             if (ImGui::Button("Exit game", { ImGui::GetContentRegionAvail().x, 0.0F })) {
                 client_state.map_editor_state.event_close_application_requested.Notify();
             }

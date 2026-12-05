@@ -389,7 +389,7 @@ void Application::Run()
                                            client_runtime_.GetEditorMode())) {
             bool& is_menu_open = client_state_->map_editor_state.is_play_test_escape_menu_open;
             is_menu_open = !is_menu_open;
-            window_->SetCursorMode(is_menu_open ? CursorMode::Normal : CursorMode::Locked);
+            input_controller_->UpdateContext();
             return;
         }
         if (EncodeShortcut(key, modifiers) ==
