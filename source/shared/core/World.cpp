@@ -49,6 +49,7 @@ import Shared.Core.Physics.Particles;
 import Shared.Core.State.Control;
 import Shared.Core.Entities.WeaponParametersFactory;
 import Shared.Core.Types.WeaponType;
+import Shared.Core.Types.TeamType;
 import Shared.Core.Utility.VisitHelper;
 
 export namespace Soldank
@@ -147,7 +148,7 @@ public:
 
     void Update(double /*delta_time*/) final
     {
-        mode_adapter_.BeginTick(*state_manager_);
+        mode_adapter_.BeginTick(*state_manager_, [this](std::uint8_t id) { SpawnSoldier(id); });
         if (const auto* mode = state_manager_->GetGameMode();
             mode && state_manager_->HasAuthoritativeProjectiles() && !mode->Settings().sandbox &&
             mode->GetState().phase != MatchPhase::Running) {
@@ -186,7 +187,7 @@ public:
                 should_update_current_soldier = pre_soldier_update_callback_(soldier);
             }
 
-            if (should_update_current_soldier &&
+            if (should_update_current_soldier && !soldier.IsSpectator() &&
                 mode_adapter_.CanSimulate(*state_manager_, soldier.id)) {
                 soldier.ApplyProjectilePushes(state_manager_->GetGameTick());
                 SoldierPhysics::Update(*state_manager_,
@@ -346,6 +347,39 @@ public:
         return initial_soldier_position;
     }
 
+    void SwitchSoldierTeam(std::uint8_t soldier_id, TeamType team) final
+    {
+        const auto* mode = state_manager_->GetGameMode();
+        const auto team_count = mode ? mode->Settings().team_count : 0U;
+        if (!state_manager_->HasAuthoritativeProjectiles() ||
+            soldier_id >= state_manager_->GetSoldiersCount() ||
+            !IsAvailableTeam(team, team_count)) {
+            return;
+        }
+
+        auto& soldier = state_manager_->GetSoldier(soldier_id);
+        if (!soldier.active || soldier.team == team) {
+            return;
+        }
+        if (team != TeamType::Spectator && team_count > 0 && !mode->Settings().sandbox &&
+            !std::ranges::any_of(state_manager_->GetConstMap().GetSpawnPoints(),
+                                 [team](const auto& spawn) {
+                                     return spawn.active && static_cast<unsigned int>(spawn.type) ==
+                                                              static_cast<unsigned int>(team);
+                                 })) {
+            return;
+        }
+
+        soldier.SetTeam(team);
+        mode_adapter_.RecordTeamSwitch(soldier_id, team);
+        if (team == TeamType::Spectator ||
+            (mode && mode->Settings().respawn.kind == RespawnKind::RoundOnly)) {
+            state_manager_->DespawnSoldier(soldier_id);
+            return;
+        }
+        SpawnSoldier(soldier_id);
+    }
+
     void KillSoldier(unsigned int soldier_id) final
     {
         state_manager_->TransformSoldier(soldier_id, [&](Soldier& soldier) {
@@ -448,6 +482,12 @@ private:
                 SpawnSoldier(spawn_command.soldier_id, spawn_command.spawn_position);
             },
             [&](const KillSoldierCommand& kill_command) { KillSoldier(kill_command.soldier_id); },
+            [&](const SwitchTeamCommand& command) {
+                if (state_manager_->GetParticipantGeneration(command.soldier_id) ==
+                    command.participant_generation) {
+                    SwitchSoldierTeam(command.soldier_id, command.team);
+                }
+            },
             [&](const EmoteCommand& command) {
                 state_manager_->TransformSoldier(command.soldier_id, [&](Soldier& soldier) {
                     SoldierEmotes::Request(soldier, command.emote);

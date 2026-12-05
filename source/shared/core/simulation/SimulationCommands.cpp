@@ -12,6 +12,7 @@ import Shared.Core.Entities.Soldier;
 
 import Shared.Core.State.Control;
 import Shared.Core.Types.WeaponType;
+import Shared.Core.Types.TeamType;
 
 export namespace Soldank
 {
@@ -38,6 +39,13 @@ struct KillSoldierCommand
     std::uint8_t soldier_id;
 };
 
+struct SwitchTeamCommand
+{
+    std::uint8_t soldier_id;
+    TeamType team;
+    std::uint32_t participant_generation;
+};
+
 struct EmoteCommand
 {
     std::uint8_t soldier_id;
@@ -56,7 +64,10 @@ struct SetWeaponChoiceCommand
     WeaponType secondary_weapon_type;
 };
 
-using SimulationCommand = std::
-  variant<SpawnSoldierCommand, KillSoldierCommand, RemoveSoldierCommand, SetWeaponChoiceCommand,
-          EmoteCommand>;
+using SimulationCommand = std::variant<SpawnSoldierCommand,
+                                       KillSoldierCommand,
+                                       RemoveSoldierCommand,
+                                       SetWeaponChoiceCommand,
+                                       EmoteCommand,
+                                       SwitchTeamCommand>;
 } // namespace Soldank

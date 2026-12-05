@@ -73,6 +73,7 @@ import Shared.Core.Entities.Bullet;
 import Shared.Core.Entities.Soldier;
 import Shared.Core.Map.PMSStructs;
 import Shared.Core.Entities.Item;
+import Shared.Core.Types.TeamType;
 
 import Shared.Networking.NetworkPackets;
 import Shared.Networking.NetworkEventDispatcher;
@@ -387,8 +388,12 @@ void Application::Run()
         if (key == GLFW_KEY_ESCAPE &&
             game_session_.IsGameplayActive(client_runtime_.GetClientMode(),
                                            client_runtime_.GetEditorMode())) {
-            bool& is_menu_open = client_state_->map_editor_state.is_play_test_escape_menu_open;
-            is_menu_open = !is_menu_open;
+            if (client_state_->is_team_menu_open) {
+                client_state_->is_team_menu_open = false;
+            } else {
+                bool& is_menu_open = client_state_->map_editor_state.is_play_test_escape_menu_open;
+                is_menu_open = !is_menu_open;
+            }
             input_controller_->UpdateContext();
             return;
         }
@@ -400,6 +405,19 @@ void Application::Run()
                 editor_session_->TogglePlayTest();
                 client_runtime_.SetEditorMode(editor_session_->GetEditorMode());
             }
+        }
+    });
+
+    client_state_->event_team_selected.AddObserver([this](TeamType team) {
+        if (!client_state_->client_soldier_id) {
+            return;
+        }
+        if (networking_client_) {
+            networking_client_->SendNetworkMessage(
+              { NetworkEvent::TeamSwitchRequest, TeamSwitchRequestPacket{ team } },
+              DeliveryMode::Reliable);
+        } else {
+            world_->SwitchSoldierTeam(*client_state_->client_soldier_id, team);
         }
     });
 

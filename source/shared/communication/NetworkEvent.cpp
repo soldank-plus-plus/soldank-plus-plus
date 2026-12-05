@@ -23,6 +23,7 @@ enum class NetworkEvent : unsigned int
     ChatSendRequest,
     ChatSendResult,
     EmoteRequest,
-    WorldSnapshot
+    WorldSnapshot,
+    TeamSwitchRequest
 };
 } // namespace Soldank

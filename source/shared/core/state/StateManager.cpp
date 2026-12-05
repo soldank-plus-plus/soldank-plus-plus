@@ -217,6 +217,7 @@ public:
     void ForSoldier(std::uint8_t soldier_id,
                     const std::function<void(const Soldier& soldier)>& for_soldier_function) const;
     const Soldier* FindSoldier(const std::function<bool(const Soldier& soldier)>& predicate) const;
+    void DespawnSoldier(std::uint8_t soldier_id);
     void RemoveSoldier(std::uint8_t soldier_id);
     std::size_t GetSoldiersCount() const;
 
@@ -930,6 +931,19 @@ const Soldier* StateManager::FindSoldier(
     }
 
     return nullptr;
+}
+
+void StateManager::DespawnSoldier(std::uint8_t soldier_id)
+{
+    ReleaseSoldierFlags(soldier_id);
+    RemoveSoldierParachutes(soldier_id);
+    lethal_hits_.at(soldier_id).reset();
+
+    auto& soldier = GetSoldierRef(soldier_id);
+    soldier.control = {};
+    soldier.health = 0.0F;
+    soldier.dead_meat = true;
+    soldier.death_committed = true;
 }
 
 void StateManager::RemoveSoldier(std::uint8_t soldier_id)

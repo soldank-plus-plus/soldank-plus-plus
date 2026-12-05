@@ -187,6 +187,10 @@ void SoldierRenderer::Render(glm::mat4 transform,
                              double frame_percent,
                              bool realistic)
 {
+    if (soldier.IsSpectator()) {
+        return;
+    }
+
     if (realistic && soldier.visible == 0 && !soldier.dead_meat) {
         return;
     }

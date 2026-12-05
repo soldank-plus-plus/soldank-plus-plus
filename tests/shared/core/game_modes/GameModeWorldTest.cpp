@@ -174,6 +174,67 @@ TEST(GameModeWorldTest, SurvivalRestartsWithoutManufacturingDeathStatistics)
     EXPECT_EQ(state->GetGameMode()->GetState().players.at(1).deaths, 1);
 }
 
+TEST(GameModeWorldTest, TeamSwitchCommandSpawnsOnDestinationTeamWithoutScoringADeath)
+{
+    auto world = MakeWorld(GameModeBuilder("two_teams").Teams(2).Build());
+    const auto state = world->GetStateManager();
+    state->GetMap().ReplaceSpawnPoints({
+      { .active = 1, .x = -200, .type = PMSSpawnPointType::Alpha },
+      { .active = 1, .x = 500, .type = PMSSpawnPointType::Bravo },
+    });
+    world->Tick({ .tick = 1 });
+    const auto generation = state->GetParticipantGeneration(0);
+
+    const std::vector<SimulationCommand> requests{
+        SwitchTeamCommand{ 0, TeamType::Charlie, generation },
+        SwitchTeamCommand{ 0, TeamType::Bravo, generation + 1 },
+    };
+    world->Tick({ .tick = 2, .commands = requests });
+    EXPECT_EQ(world->GetSoldier(0).team, TeamType::Alpha);
+
+    const std::vector<SimulationCommand> switch_team{
+        SwitchTeamCommand{ 0, TeamType::Bravo, generation },
+    };
+    world->Tick({ .tick = 3, .commands = switch_team });
+    EXPECT_EQ(world->GetSoldier(0).team, TeamType::Bravo);
+    EXPECT_TRUE(world->GetSoldier(0).IsAlive());
+    EXPECT_FLOAT_EQ(world->GetSoldier(0).particle.position.x, 500.0F);
+    EXPECT_EQ(state->GetGameMode()->GetState().players.at(0).deaths, 0);
+
+    world->SwitchSoldierTeam(0, TeamType::Spectator);
+    world->Tick({ .tick = 4 });
+    EXPECT_TRUE(world->GetSoldier(0).IsSpectator());
+    EXPECT_FALSE(world->GetSoldier(0).IsAlive());
+    world->SwitchSoldierTeam(0, TeamType::Alpha);
+    EXPECT_TRUE(world->GetSoldier(0).IsAlive());
+}
+
+TEST(GameModeWorldTest, SurvivalTeamSwitchChangesTeamNowAndSpawnsAtRoundRestart)
+{
+    auto world = MakeWorld(WithSurvival(MakeTeammatch()));
+    const auto state = world->GetStateManager();
+    state->GetMap().ReplaceSpawnPoints({
+      { .active = 1, .x = -200, .type = PMSSpawnPointType::Alpha },
+      { .active = 1, .x = 200, .type = PMSSpawnPointType::Bravo },
+      { .active = 1, .x = 500, .type = PMSSpawnPointType::Charlie },
+    });
+    world->Tick({ .tick = 1 });
+    ASSERT_EQ(state->GetGameMode()->GetState().phase, MatchPhase::Running);
+    const auto old_life = world->GetSoldier(0).life_sequence;
+
+    world->SwitchSoldierTeam(0, TeamType::Charlie);
+    world->Tick({ .tick = 2 });
+    EXPECT_EQ(world->GetSoldier(0).team, TeamType::Charlie);
+    EXPECT_FALSE(world->GetSoldier(0).IsAlive());
+    EXPECT_EQ(world->GetSoldier(0).life_sequence, old_life);
+    ASSERT_EQ(state->GetGameMode()->GetState().phase, MatchPhase::RoundEnding);
+
+    world->Tick({ .tick = state->GetGameMode()->GetState().round_deadline });
+    EXPECT_TRUE(world->GetSoldier(0).IsAlive());
+    EXPECT_FLOAT_EQ(world->GetSoldier(0).particle.position.x, 500.0F);
+    EXPECT_EQ(state->GetGameMode()->GetState().players.at(0).deaths, 0);
+}
+
 TEST(GameModeWorldTest, OnlinePredictionCannotAdvanceMatchState)
 {
     auto world = MakeWorld(MakeDeathmatch());

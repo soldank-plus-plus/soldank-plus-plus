@@ -60,6 +60,11 @@ struct EmoteRequestPacket
     std::uint32_t request_id{};
 };
 
+struct TeamSwitchRequestPacket
+{
+    TeamType team;
+};
+
 struct SoldierInputPacket
 {
     std::uint32_t input_sequence_id;

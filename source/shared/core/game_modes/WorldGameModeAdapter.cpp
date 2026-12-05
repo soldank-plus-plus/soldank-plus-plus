@@ -4,6 +4,7 @@ module;
 #include <cstddef>
 #include <array>
 #include <cstdint>
+#include <functional>
 #include <optional>
 #include <stdexcept>
 #include <vector>
@@ -63,7 +64,9 @@ public:
         }
         return view;
     }
-    void BeginTick(StateManager& state)
+    void RecordTeamSwitch(std::uint8_t player, TeamType team) { roster_.at(player).team = team; }
+
+    void BeginTick(StateManager& state, const std::function<void(std::uint8_t)>& spawn_soldier = {})
     {
         auto* mode = state.GetGameMode();
         if ((mode == nullptr) || !state.HasAuthoritativeProjectiles() || mode->Settings().sandbox) {
@@ -73,10 +76,18 @@ public:
             Initialize(state);
         }
         auto const view = View(state);
+        const bool was_waiting = mode->GetState().phase == MatchPhase::Waiting;
         mode->ObserveRoster(view);
         SynchronizeRoster(state, view);
         if (mode->RestartDue(view.tick)) {
-            RestartRound(state);
+            RestartRound(state, spawn_soldier);
+        } else if (was_waiting && mode->Settings().rounds.enabled &&
+                   mode->GetState().phase == MatchPhase::Running) {
+            state.TransformSoldiers([&](Soldier& soldier) {
+                if (!soldier.IsAlive() && mode->IsRoundParticipant(soldier.id)) {
+                    SpawnPlayer(state, soldier.id, spawn_soldier);
+                }
+            });
         }
         RecoverObjectives(state);
         if (mode->Settings().regenerate_bow && view.tick % 3U == 0 &&
@@ -117,7 +128,7 @@ public:
     static bool CanRespawn(const StateManager& state, std::uint8_t player)
     {
         const auto* mode = state.GetGameMode();
-        return CanSimulate(state, player) &&
+        return !state.GetSoldier(player).IsSpectator() && CanSimulate(state, player) &&
                ((mode == nullptr) || mode->Settings().respawn.kind != RespawnKind::RoundOnly);
     }
 
@@ -167,16 +178,24 @@ private:
             const bool waiting_for_round =
               mode->Settings().rounds.enabled && !mode->IsRoundParticipant(soldier.id);
             if (changed_team || waiting_for_round) {
-                state.ReleaseSoldierFlags(soldier.id);
-                soldier.dead_meat = true;
-                soldier.death_committed = true;
-                soldier.health = 0;
+                state.DespawnSoldier(soldier.id);
                 soldier.ticks_to_respawn = static_cast<int>(mode->RespawnDelay(view));
             }
         });
         roster_ = view.players;
     }
-    void RestartRound(StateManager& state)
+    static void SpawnPlayer(StateManager& state,
+                            std::uint8_t player,
+                            const std::function<void(std::uint8_t)>& spawn_soldier)
+    {
+        if (spawn_soldier) {
+            spawn_soldier(player);
+        } else {
+            state.SpawnSoldier(player, std::nullopt);
+        }
+    }
+
+    void RestartRound(StateManager& state, const std::function<void(std::uint8_t)>& spawn_soldier)
     {
         auto* mode = state.GetGameMode();
         if (mode->Settings().rounds.clear_weapons) {
@@ -194,7 +213,7 @@ private:
         state.TransformSoldiers([&](Soldier& soldier) {
             state.ReleaseSoldierFlags(soldier.id);
             if (!soldier.IsSpectator()) {
-                state.SpawnSoldier(soldier.id, std::nullopt);
+                SpawnPlayer(state, soldier.id, spawn_soldier);
             }
         });
         mode->RestartRound(View(state));

@@ -22,6 +22,8 @@ import Shared.Core.State.Control;
 import Shared.Core.Animations;
 import Shared.Core.Types.WeaponType;
 import Shared.Core.Entities.Soldier;
+import Shared.Core.GameModes.GameModeRuntime;
+import Shared.Core.Types.TeamType;
 
 export namespace Soldank::DebugUI
 {
@@ -545,16 +547,56 @@ void RenderFrameContents(const StateManager& game_state_manager, ClientState& cl
         ImGui::OpenPopup("Main menu");
     }
 
-    ImGui::SetNextWindowSize({ 220.0F, 100.0F }, ImGuiCond_Always);
+    ImGui::SetNextWindowSizeConstraints({ 220.0F, 0.0F }, { 220.0F, 500.0F });
     ImGui::SetNextWindowPos(
       ImGui::GetMainViewport()->GetCenter(), ImGuiCond_Always, { 0.5F, 0.5F });
-    if (ImGui::BeginPopupModal("Main menu", nullptr, ImGuiWindowFlags_NoResize)) {
-        if (client_state.map_editor_state.is_play_test_escape_menu_open) {
-            if (ImGui::Button("Exit game", { ImGui::GetContentRegionAvail().x, 0.0F })) {
-                client_state.map_editor_state.event_close_application_requested.Notify();
+    if (ImGui::BeginPopupModal("Main menu", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
+        const auto* mode = game_state_manager.GetGameMode();
+        const auto* soldier = client_state.client_soldier_id
+                                ? &game_state_manager.GetSoldier(*client_state.client_soldier_id)
+                                : nullptr;
+        const bool can_switch =
+          soldier && soldier->active &&
+          (!client_state.chat.online || (client_state.chat.connected && mode));
+        const auto button = [](const char* label) {
+            return ImGui::Button(label, { ImGui::GetContentRegionAvail().x, 0.0F });
+        };
+        if (!client_state.map_editor_state.is_play_test_escape_menu_open) {
+            ImGui::CloseCurrentPopup();
+        } else if (client_state.is_team_menu_open && can_switch) {
+            ImGui::TextUnformatted("Switch team");
+            constexpr std::array team_names{ "Join game", "Alpha", "Bravo",
+                                             "Charlie",   "Delta", "Spectator" };
+            const auto team_count = mode ? mode->Settings().team_count : 0U;
+            for (unsigned int index = 0; index < team_names.size(); ++index) {
+                const auto team = static_cast<TeamType>(index);
+                if (!IsAvailableTeam(team, team_count)) {
+                    continue;
+                }
+                ImGui::BeginDisabled(soldier->team == team);
+                const bool selected = button(team_names.at(index));
+                ImGui::EndDisabled();
+                if (selected) {
+                    client_state.event_team_selected.Notify(team);
+                    client_state.is_team_menu_open = false;
+                    client_state.map_editor_state.is_play_test_escape_menu_open = false;
+                    ImGui::CloseCurrentPopup();
+                    break;
+                }
+            }
+            if (button("Back")) {
+                client_state.is_team_menu_open = false;
             }
         } else {
-            ImGui::CloseCurrentPopup();
+            client_state.is_team_menu_open = false;
+            ImGui::BeginDisabled(!can_switch);
+            if (button("Switch team")) {
+                client_state.is_team_menu_open = true;
+            }
+            ImGui::EndDisabled();
+            if (button("Exit game")) {
+                client_state.map_editor_state.event_close_application_requested.Notify();
+            }
         }
         ImGui::EndPopup();
     }

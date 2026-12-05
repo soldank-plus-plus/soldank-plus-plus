@@ -1,5 +1,6 @@
 module;
 
+#include <cstdint>
 #include <memory>
 #include <functional>
 #include <optional>
@@ -15,6 +16,7 @@ import Shared.Core.Animations;
 import Shared.Core.Entities.Bullet;
 import Shared.Core.Entities.Soldier;
 import Shared.Core.Types.WeaponType;
+import Shared.Core.Types.TeamType;
 import Shared.Core.Simulation.WorldTick;
 
 export namespace Soldank
@@ -52,6 +54,7 @@ public:
       std::optional<unsigned int> force_soldier_id = std::nullopt) = 0;
     virtual glm::vec2 SpawnSoldier(unsigned int soldier_id,
                                    std::optional<glm::vec2> spawn_position = std::nullopt) = 0;
+    virtual void SwitchSoldierTeam(std::uint8_t soldier_id, TeamType team) = 0;
     virtual void KillSoldier(unsigned int soldier_id) = 0;
     virtual void HitSoldier(unsigned int soldier_id, float damage) = 0;
 

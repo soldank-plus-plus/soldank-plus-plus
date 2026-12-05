@@ -23,6 +23,7 @@ import Shared.Networking.NetworkPackets;
 import Shared.Core.Entities.Soldier;
 import Shared.Core.Physics.Bullets.BulletEvents;
 import Shared.Core.Types.WeaponType;
+import Shared.Core.Types.TeamType;
 import Shared.Core.Utility.Observable;
 import Shared.Core.Utility.SerialNumber;
 import Shared.Core.Physics.Polygons.PolygonContact;
@@ -173,6 +174,8 @@ struct ClientState
 
     ClientWorldRenderOptions world_render_options;
 
+    bool is_team_menu_open = false;
+    Observable<TeamType> event_team_selected;
     Observable<glm::vec2> event_window_resized;
 
     Observable<glm::vec2, glm::vec2> event_mouse_screen_position_changed;

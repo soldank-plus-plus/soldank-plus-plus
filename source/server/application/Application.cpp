@@ -26,6 +26,7 @@ import Networking.LobbyClient;
 import Networking.ServerNetworkHost;
 import Networking.EventHandlers.KillCommandNetworkEventHandler;
 import Networking.EventHandlers.EmoteRequestNetworkEventHandler;
+import Networking.EventHandlers.TeamSwitchRequestNetworkEventHandler;
 import Networking.EventHandlers.PingCheckNetworkEventHandler;
 import Networking.EventHandlers.SoldierInputNetworkEventHandler;
 
@@ -84,6 +85,9 @@ public:
           std::make_shared<KillCommandNetworkEventHandler>(game_server_, *command_queues_));
         server_network_event_dispatcher_->AddNetworkEventHandler(
           std::make_shared<EmoteRequestNetworkEventHandler>(game_server_, *command_queues_));
+        server_network_event_dispatcher_->AddNetworkEventHandler(
+          std::make_shared<TeamSwitchRequestNetworkEventHandler>(
+            *game_server_, *command_queues_, *world_->GetStateManager()));
         server_network_event_dispatcher_->AddNetworkEventHandler(
           std::make_shared<SoldierInputNetworkEventHandler>(
             game_server_, *player_session_manager_, *command_queues_));

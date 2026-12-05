@@ -15,10 +15,12 @@ import MapEditorState;
 import MapEditorUI;
 
 import Shared.Core.Animations;
+import Shared.Core.GameModes.GameModeBuilder;
 import Shared.Core.Map.Map;
 import Shared.Core.Map.PMSEnums;
 import Shared.Core.Map.PMSStructs;
 import Shared.Core.State.StateManager;
+import Shared.Core.Types.TeamType;
 
 namespace
 {
@@ -638,5 +640,39 @@ TEST_F(ImGuiInterfaceTest, DebugRecordingCoversSoldierAndWeaponControls)
     };
 
     RunTest(test);
+}
+
+TEST_F(ImGuiInterfaceTest, EscapeMenuOffersOnlyModeTeamsAndSpectator)
+{
+    state_manager_.ConfigureGameMode(GameModeBuilder("two_teams").Teams(2).Build());
+    state_manager_.CreateSoldier(0);
+    client_state_.client_soldier_id = 0;
+    client_state_.map_editor_state.is_play_test_escape_menu_open = true;
+    TeamType selected_team = TeamType::None;
+    client_state_.event_team_selected.AddObserver([&](TeamType team) { selected_team = team; });
+
+    ImGuiTest* test = IM_REGISTER_TEST(engine_, "game_interface", "switch_team");
+    test->UserData = this;
+    test->GuiFunc = RenderDebugUI;
+    test->TestFunc = [](ImGuiTestContext* context) {
+        context->SetRef("Main menu");
+        context->ItemClick("Switch team");
+        context->Yield();
+        IM_CHECK(context->ItemExists("Alpha"));
+        IM_CHECK(context->ItemExists("Bravo"));
+        IM_CHECK(!context->ItemExists("Charlie"));
+        IM_CHECK(!context->ItemExists("Delta"));
+        context->ItemClick("Back");
+        context->Yield();
+        IM_CHECK(context->ItemExists("Exit game"));
+        context->ItemClick("Switch team");
+        context->Yield();
+        context->ItemClick("Spectator");
+        IM_CHECK(
+          !GetFixture(context).GetClientState().map_editor_state.is_play_test_escape_menu_open);
+    };
+
+    RunTest(test);
+    EXPECT_EQ(selected_team, TeamType::Spectator);
 }
 } // namespace
