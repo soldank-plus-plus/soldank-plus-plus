@@ -250,7 +250,8 @@ private:
         }
         if (action == GLFW_PRESS) {
             client_state_.event_key_pressed.Notify(key, modifiers);
-            if (IsGameplayActive() && client_state_.client_soldier_id.has_value()) {
+            if (IsGameplayActive() && client_state_.client_soldier_id &&
+                !world_.GetSoldier(*client_state_.client_soldier_id).IsSpectator()) {
                 if (key == GLFW_KEY_J) {
                     MoveKeyboardAimCursor(*client_state_.client_soldier_id, -1.0F);
                 } else if (key == GLFW_KEY_L) {

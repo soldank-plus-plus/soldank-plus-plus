@@ -4,6 +4,7 @@ module;
 
 #include <cstdint>
 #include <memory>
+#include <optional>
 #include <utility>
 #include <algorithm>
 #include <array>
@@ -44,8 +45,56 @@ public:
     {
     }
 
+    bool IsSpectating() const
+    {
+        if (!client_state_->client_soldier_id) {
+            return false;
+        }
+        const auto& soldier = world_.GetSoldier(*client_state_->client_soldier_id);
+        return soldier.active && soldier.IsSpectator();
+    }
+
+    void UseFreeSpectatorCamera()
+    {
+        followed_soldier_id_.reset();
+        was_spectating_ = true;
+        window_.SetCursorScreenPosition(glm::vec2(window_.GetWindowSize()) * 0.5F);
+    }
+
+    void CycleSpectatorTarget(bool forward)
+    {
+        const auto& state = *world_.GetStateManager();
+        const int slots = static_cast<int>(state.GetSoldiersCount());
+        const int direction = forward ? 1 : -1;
+        const int start = followed_soldier_id_ ? *followed_soldier_id_ : (forward ? slots - 1 : 0);
+        for (int step = 1; step <= slots; ++step) {
+            const auto id = static_cast<std::uint8_t>((start + direction * step + slots) % slots);
+            const auto& target = state.GetSoldier(id);
+            if (target.active && !target.IsSpectator()) {
+                if (followed_soldier_id_ != id) {
+                    followed_soldier_id_ = id;
+                    CenterCameraOn(target);
+                }
+                was_spectating_ = true;
+                return;
+            }
+        }
+        UseFreeSpectatorCamera();
+    }
+
     void Update(std::uint8_t soldier_id)
     {
+        if (IsSpectating()) {
+            UpdateSpectatorCamera();
+            recoil_initialized_ = false;
+            return;
+        }
+        if (was_spectating_) {
+            was_spectating_ = false;
+            followed_soldier_id_.reset();
+            CenterCameraOn(world_.GetSoldier(soldier_id));
+        }
+
         if (client_state_->chat.open || input_controller_.IsUiCaptured()) {
             world_.GetStateManager()->SoldierControlApply(
               soldier_id, [](const Soldier& /*soldier*/, Control& control) { control = {}; });
@@ -91,12 +140,63 @@ public:
         world_.UpdateWeaponChoices(soldier_id,
                                    client_state_->primary_weapon_type_choice,
                                    client_state_->secondary_weapon_type_choice);
-        UpdateCamera(soldier_id, mouse_position);
+        UpdatePlayerCamera(soldier, mouse_position);
         world_.GetStateManager()->ChangeSoldierMouseMapPosition(
           soldier_id, input_controller_.GetMouseMapPosition());
     }
 
 private:
+    void CenterCameraOn(const Soldier& soldier)
+    {
+        auto& camera = client_state_->camera;
+        camera.position = { soldier.particle.position.x, -soldier.particle.position.y };
+        camera.previous_position = camera.position;
+    }
+
+    void UpdateSpectatorCamera()
+    {
+        auto& camera = client_state_->camera;
+        camera.previous_position = camera.position;
+        if (input_controller_.IsUiCaptured()) {
+            return;
+        }
+        if (!was_spectating_) {
+            UseFreeSpectatorCamera();
+        }
+        if (followed_soldier_id_) {
+            const auto& target = world_.GetSoldier(*followed_soldier_id_);
+            if (!target.active || target.IsSpectator()) {
+                CycleSpectatorTarget(true);
+            }
+        }
+
+        const glm::vec2 window_size{ client_state_->input.window_width,
+                                     client_state_->input.window_height };
+        if (window_size.x <= 0.0F || window_size.y <= 0.0F) {
+            return;
+        }
+        const auto& input = window_.GetPlatformInput();
+        const glm::vec2 cursor{ input.GetX(), input.GetY() };
+        client_state_->input.mouse_screen_position = cursor;
+        const glm::vec2 cursor_fraction = cursor / window_size;
+        if (followed_soldier_id_) {
+            UpdateCamera(world_.GetSoldier(*followed_soldier_id_),
+                         cursor_fraction *
+                           glm::vec2(camera.view.GetWidth(), camera.view.GetHeight()),
+                         DEFAULT_AIM_DISTANCE);
+            return;
+        }
+
+        constexpr float DEAD_ZONE = 0.18F;
+        constexpr float MAX_SPEED_PER_TICK = 12.0F;
+        const glm::vec2 offset = cursor_fraction * 2.0F - 1.0F;
+        const float distance = glm::length(offset);
+        if (distance > DEAD_ZONE) {
+            const float speed = (std::min(distance, 1.0F) - DEAD_ZONE) / (1.0F - DEAD_ZONE);
+            camera.position += offset / distance * (speed * speed * MAX_SPEED_PER_TICK);
+        }
+    }
+
     void UpdateRecoil(const Soldier& soldier)
     {
         if (!soldier.IsAlive()) {
@@ -171,13 +271,8 @@ private:
           });
     }
 
-    void UpdateCamera(std::uint8_t soldier_id, glm::vec2 mouse_position)
+    void UpdatePlayerCamera(const Soldier& soldier, glm::vec2 mouse_position)
     {
-        client_state_->camera.previous_position = client_state_->camera.position;
-        float width = client_state_->camera.view.GetWidth();
-        float height = client_state_->camera.view.GetHeight();
-
-        const auto& soldier = world_.GetSoldier(soldier_id);
         const auto& weapon = soldier.GetActiveWeapon();
         const auto body = soldier.body_animation->GetType();
         const bool scope_ready = weapon.GetWeaponParameters().kind == WeaponType::Barrett &&
@@ -190,32 +285,34 @@ private:
             aim_distance_ =
               std::max(body == AnimationType::Prone ? 3.5F : 4.5F, aim_distance_ - 0.05F);
         } else {
-            aim_distance_ = 7.0F;
+            aim_distance_ = DEFAULT_AIM_DISTANCE;
         }
-        if (client_state_->camera.smooth) {
-            glm::vec2 mouse_offset;
-            mouse_offset.x =
-              (mouse_position.x - width / 2.0F) / aim_distance_ *
-              ((2.0F * 640.0F / width - 1.0F) + (width - 640.0F) / width * 0.0F / 6.8F);
-            mouse_offset.y = (mouse_position.y - height / 2.0F) / aim_distance_;
+        UpdateCamera(soldier, mouse_position, aim_distance_);
+    }
 
-            glm::vec2 camera_position = client_state_->camera.position;
-            const glm::vec2& soldier_position = world_.GetSoldier(soldier_id).particle.position;
-            glm::vec2 soldier_camera_position = { soldier_position.x, -soldier_position.y };
-            camera_position += (soldier_camera_position - camera_position) * 0.14F;
-            camera_position += mouse_offset;
-            client_state_->camera.position = camera_position;
+    void UpdateCamera(const Soldier& soldier, glm::vec2 mouse_position, float aim_distance)
+    {
+        auto& camera = client_state_->camera;
+        const float width = camera.view.GetWidth();
+        const float height = camera.view.GetHeight();
+        const glm::vec2 position{ soldier.particle.position.x, -soldier.particle.position.y };
+        if (camera.smooth) {
+            const glm::vec2 mouse_offset{
+                (mouse_position.x - width / 2.0F) / aim_distance * (2.0F * 640.0F / width - 1.0F),
+                (mouse_position.y - height / 2.0F) / aim_distance,
+            };
+            camera.position += (position - camera.position) * 0.14F + mouse_offset;
         } else {
-            const glm::vec2& soldier_position = world_.GetSoldier(soldier_id).particle.position;
-            client_state_->camera.position.x = soldier_position.x + mouse_position.x - width / 2.0F;
-            client_state_->camera.position.y =
-              -soldier_position.y + mouse_position.y - height / 2.0F;
+            camera.position = position + mouse_position - glm::vec2(width, height) * 0.5F;
         }
     }
 
+    static constexpr float DEFAULT_AIM_DISTANCE = 7.0F;
+    std::optional<std::uint8_t> followed_soldier_id_;
+    bool was_spectating_ = false;
     bool recoil_initialized_{};
     std::array<WeaponState, 2> recoil_weapons_{};
-    float aim_distance_{ 7.0F };
+    float aim_distance_{ DEFAULT_AIM_DISTANCE };
     IWorld& world_;
     Window& window_;
     std::shared_ptr<ClientState> client_state_;

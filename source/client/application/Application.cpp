@@ -384,7 +384,23 @@ void Application::Run()
     client_state_->map_editor_state.event_close_application_requested.AddObserver(
       [this]() { window_->Close(); });
 
-    client_state_->event_key_pressed.AddObserver([&](int key, int modifiers) {
+    const auto can_control_spectator = [this]() {
+        return game_session_.IsGameplayActive(client_runtime_.GetClientMode(),
+                                              client_runtime_.GetEditorMode()) &&
+               !input_controller_->IsUiCaptured() && player_controller_->IsSpectating();
+    };
+    client_state_->event_left_mouse_button_clicked.AddObserver([this, can_control_spectator]() {
+        if (can_control_spectator()) {
+            player_controller_->CycleSpectatorTarget(true);
+        }
+    });
+    client_state_->event_right_mouse_button_clicked.AddObserver([this, can_control_spectator]() {
+        if (can_control_spectator()) {
+            player_controller_->CycleSpectatorTarget(false);
+        }
+    });
+    client_state_->event_key_pressed.AddObserver([this, can_control_spectator](int key,
+                                                                               int modifiers) {
         if (key == GLFW_KEY_ESCAPE &&
             game_session_.IsGameplayActive(client_runtime_.GetClientMode(),
                                            client_runtime_.GetEditorMode())) {
@@ -395,6 +411,10 @@ void Application::Run()
                 is_menu_open = !is_menu_open;
             }
             input_controller_->UpdateContext();
+            return;
+        }
+        if (key == GLFW_KEY_W && can_control_spectator()) {
+            player_controller_->UseFreeSpectatorCamera();
             return;
         }
         if (EncodeShortcut(key, modifiers) ==
@@ -474,6 +494,10 @@ void Application::Run()
         if (client_state_->client_soldier_id.has_value()) {
             std::uint8_t client_soldier_id = *client_state_->client_soldier_id;
             player_controller_->Update(client_soldier_id);
+            if (player_controller_->IsSpectating()) {
+                client_state_->kill_button_just_pressed = false;
+                return;
+            }
 
             if (application_mode_ == ApplicationMode::Online) {
                 glm::vec2 mouse_map_position = input_controller_->GetMouseMapPosition();
