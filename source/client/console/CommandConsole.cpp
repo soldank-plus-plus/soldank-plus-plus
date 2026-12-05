@@ -9,6 +9,7 @@ module;
 #include <optional>
 #include <string>
 #include <string_view>
+#include <vector>
 
 export module Client.CommandConsole;
 
@@ -81,7 +82,7 @@ public:
 private:
     struct Output
     {
-        std::deque<TranscriptLine> entries;
+        std::vector<TranscriptLine> entries;
         std::size_t revision{};
         std::size_t evictions{};
     };
@@ -90,7 +91,7 @@ private:
     {
         output_.entries.push_back({ .text = std::string(text), .color = color });
         if (output_.entries.size() > 500) {
-            output_.entries.pop_front();
+            output_.entries.erase(output_.entries.begin());
             ++output_.evictions;
         }
         ++output_.revision;

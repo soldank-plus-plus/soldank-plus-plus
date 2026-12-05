@@ -168,6 +168,13 @@ public:
 
 export ParsedLaunchParameters LoadClientConfig()
 {
+    if (!std::filesystem::exists(CONFIG_PATH)) {
+        const ConfigUpdate update;
+        if (!std::filesystem::exists(CONFIG_PATH)) {
+            update.Save(DefaultSettings());
+        }
+    }
+
     const auto settings = EffectiveSettings(ReadConfigFile());
     ParsedLaunchParameters defaults;
     defaults.fps_limit = static_cast<int>(*settings["max-fps"].value_exact<std::int64_t>());

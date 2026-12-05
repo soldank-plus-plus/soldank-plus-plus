@@ -1,6 +1,7 @@
 module;
 
 #include <cstdlib>
+#include <cstdint>
 #include <memory>
 #include <string>
 #include <string_view>
@@ -37,13 +38,73 @@ public:
             parameter_values.contains("port")) {
             parameter_values.emplace("online", "");
         }
-        return ParseLaunchParameters(parameter_values);
+        return ParseLaunchParameters(parameter_values, LoadBrowserSettings());
 #else
         return {};
 #endif
     }
 
 private:
+#if defined(SOLDANK_WEBASM_CLIENT_TRANSPORT)
+    static ParsedLaunchParameters LoadBrowserSettings()
+    {
+        ParsedLaunchParameters defaults;
+        std::int32_t settings[] = {
+            defaults.fps_limit,
+            defaults.window_width,
+            defaults.window_height,
+            defaults.is_debug_ui_enabled,
+            defaults.debug_draw,
+        };
+        // clang-format off
+        EM_ASM({
+            const key = "soldankpp.client-config";
+            const index = $0 >> 2;
+            const defaults = ({
+                "max-fps": HEAP32[index],
+                "window-width": HEAP32[index + 1],
+                "window-height": HEAP32[index + 2],
+                "debug-ui": HEAP32[index + 3] !== 0,
+                "debug-draw": HEAP32[index + 4] !== 0
+            });
+            try {
+                const storage = globalThis.localStorage;
+                const saved = storage.getItem(key);
+                if (saved === null) {
+                    storage.setItem(key, JSON.stringify(defaults));
+                    return;
+                }
+
+                const settings = JSON.parse(saved);
+                if (!settings || typeof settings !== "object" || Array.isArray(settings)) {
+                    return;
+                }
+                Object.keys(defaults).forEach((name, offset) => {
+                    const value = settings[name];
+                    if (typeof defaults[name] === "boolean") {
+                        if (typeof value === "boolean") {
+                            HEAP32[index + offset] = Number(value);
+                        }
+                    } else if (Number.isInteger(value) &&
+                               value >= (name === "max-fps" ? 0 : 1) &&
+                               value <= 2147483647) {
+                        HEAP32[index + offset] = value;
+                    }
+                });
+            } catch (error) {
+                // Storage can be blocked or the saved JSON can be malformed.
+            }
+        }, settings);
+        // clang-format on
+        defaults.fps_limit = settings[0];
+        defaults.window_width = settings[1];
+        defaults.window_height = settings[2];
+        defaults.is_debug_ui_enabled = settings[3] != 0;
+        defaults.debug_draw = settings[4] != 0;
+        return defaults;
+    }
+#endif
+
     static ParameterValues ParseQueryString(std::string_view query)
     {
         ParameterValues parameter_values;
