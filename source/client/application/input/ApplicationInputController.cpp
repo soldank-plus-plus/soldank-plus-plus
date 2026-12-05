@@ -18,6 +18,7 @@ import Application.Input.PlatformInput;
 import Application.Window;
 import ClientState;
 import Chat.Model;
+import Client.CommandConsole;
 import DebugUI;
 import Gameplay.GameSession;
 import Runtime.ClientRuntime;
@@ -128,8 +129,21 @@ public:
         const InputSnapshot input_snapshot = window_.GetPlatformInput().CreateSnapshot(
           GetMouseScreenPosition(), GetMouseMapPosition());
         for (const auto& change : input_snapshot.key_changes) {
+            if (change.key == GLFW_KEY_GRAVE_ACCENT && change.action == GLFW_PRESS &&
+                change.modifiers == 0 &&
+                (client_state_.console.open ||
+                 (!client_state_.chat.open && IsGameplayActive() &&
+                  !client_state_.map_editor_state.is_modal_or_popup_open))) {
+                auto& console = client_state_.console;
+                console.open = !console.open;
+                console.focus_input = console.open;
+                UpdateContext();
+                return;
+            }
+        }
+        for (const auto& change : input_snapshot.key_changes) {
             const auto channel = GetChatShortcut(change.key, change.action, change.modifiers);
-            if (!client_state_.chat.open && IsGameplayActive() && !DebugUI::GetWantTextInput() &&
+            if (!IsTextOverlayOpen() && IsGameplayActive() && !DebugUI::GetWantTextInput() &&
                 !client_state_.map_editor_state.is_modal_or_popup_open && channel) {
                 client_state_.chat.Open(*channel);
                 UpdateContext();
@@ -150,26 +164,27 @@ public:
         } else {
             client_state_.chat.team_available = false;
         }
-        if (chat_was_open_ != client_state_.chat.open) {
-            if (client_state_.chat.open) {
+        const bool overlay_open = IsTextOverlayOpen();
+        if (overlay_was_open_ != overlay_open) {
+            if (overlay_open) {
                 const auto& input = window_.GetPlatformInput();
-                saved_chat_cursor_ = { input.GetX(), input.GetY() };
+                saved_overlay_cursor_ = { input.GetX(), input.GetY() };
             } else {
-                window_.SetCursorScreenPosition(saved_chat_cursor_);
+                window_.SetCursorScreenPosition(saved_overlay_cursor_);
             }
             window_.GetPlatformInput().SuppressHeldActions();
             client_state_.kill_button_just_pressed = false;
-            chat_was_open_ = client_state_.chat.open;
+            overlay_was_open_ = overlay_open;
             ResetMousePositions();
         }
-        const bool is_ui_captured = client_state_.chat.open || DebugUI::GetWantCaptureMouse() ||
+        const bool is_ui_captured = overlay_open || DebugUI::GetWantCaptureMouse() ||
                                     client_state_.map_editor_state.is_mouse_hovering_over_ui ||
                                     client_state_.map_editor_state.is_modal_or_popup_open;
         if (IsGameplayActive()) {
             UpdateCursorMode(is_ui_captured ? CursorMode::Normal : CursorMode::Locked);
         }
         input_router_.SetActiveContext(client_runtime_.GetInputContext(is_ui_captured));
-        input_router_.SetKeyboardCaptured(client_state_.chat.open || DebugUI::GetWantTextInput() ||
+        input_router_.SetKeyboardCaptured(overlay_open || DebugUI::GetWantTextInput() ||
                                           client_state_.map_editor_state.is_modal_or_popup_open);
     }
 
@@ -189,7 +204,7 @@ public:
 
     glm::vec2 GetMouseMapPosition() const
     {
-        if (client_state_.chat.open) {
+        if (IsTextOverlayOpen()) {
             return client_state_.input.mouse_map_position;
         }
         glm::vec2 window_size = window_.GetWindowSize();
@@ -215,11 +230,17 @@ public:
     }
 
 private:
+    bool IsTextOverlayOpen() const { return client_state_.chat.open || client_state_.console.open; }
+
     void HandleKey(int key, int action, int modifiers)
     {
-        if (client_state_.chat.open) {
+        if (IsTextOverlayOpen()) {
             if (key == GLFW_KEY_ESCAPE && action == GLFW_PRESS) {
-                client_state_.chat.open = false;
+                if (client_state_.console.open) {
+                    client_state_.console.open = false;
+                } else {
+                    client_state_.chat.open = false;
+                }
                 UpdateContext();
             }
             return;
@@ -286,7 +307,7 @@ private:
     ClientRuntime& client_runtime_;
     const GameSession& game_session_;
     InputRouter input_router_;
-    bool chat_was_open_{};
-    glm::vec2 saved_chat_cursor_{};
+    bool overlay_was_open_{};
+    glm::vec2 saved_overlay_cursor_{};
 };
 } // namespace Soldank

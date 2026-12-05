@@ -19,6 +19,7 @@ import PolygonsRenderer;
 import DebugUI;
 import ImGuiThemes;
 import ClientState;
+import Client.CommandConsole;
 import SpritesManager;
 import BackgroundRenderer;
 import PolygonOutlinesRenderer;
@@ -377,7 +378,7 @@ void Scene::RenderDebugOverlay(const StateManager& game_state_manager,
                                int fps)
 {
     DebugUI::Render(game_state_manager, client_state, frame_percent, fps);
-    if (!client_state.chat.open && !DebugUI::GetWantCaptureMouse()) {
+    if (!client_state.chat.open && !client_state.console.open && !DebugUI::GetWantCaptureMouse()) {
         cursor_renderer_.Render(
           { client_state.input.mouse_screen_position.x,
             client_state.input.mouse_screen_position.y },

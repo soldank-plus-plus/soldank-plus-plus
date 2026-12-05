@@ -25,6 +25,12 @@ struct ChatHistoryEntry
     ChatChannel channel{};
     std::string text;
 };
+struct PendingChatMessage
+{
+    ChatChannel channel{};
+    std::string text;
+    bool from_console{};
+};
 struct ChatModel
 {
     bool open{};
@@ -37,9 +43,10 @@ struct ChatModel
     std::string local_name{ "You" };
     std::string draft;
     std::string error;
+    std::deque<std::string> console_errors;
     std::deque<ChatEntry> entries;
     std::deque<ChatHistoryEntry> history;
-    std::unordered_map<std::uint32_t, ChatHistoryEntry> pending;
+    std::unordered_map<std::uint32_t, PendingChatMessage> pending;
     std::function<void(const NetworkMessage&)> send;
     std::function<void(Emote)> request_emote;
     std::size_t revision{};
@@ -80,23 +87,28 @@ struct ChatModel
             return;
         }
         if (result.status != ChatStatus::Accepted) {
-            if (draft.empty()) {
-                draft = found->second.text;
-                channel = found->second.channel;
-            }
+            const char* message = "Message was not sent. Check the text and connection.";
             switch (result.status) {
                 case ChatStatus::RateLimited:
-                    error = "Sending too quickly. Try again shortly.";
+                    message = "Sending too quickly. Try again shortly.";
                     break;
                 case ChatStatus::NoTeam:
-                    error = "Team chat is unavailable.";
+                    message = "Team chat is unavailable.";
                     break;
                 default:
-                    error = "Message was not sent. Check the text and connection.";
                     break;
             }
-            open = true;
-            focus_input = true;
+            if (found->second.from_console) {
+                console_errors.emplace_back(message);
+            } else {
+                if (draft.empty()) {
+                    draft = found->second.text;
+                    channel = found->second.channel;
+                }
+                error = message;
+                open = true;
+                focus_input = true;
+            }
         }
         pending.erase(found);
     }
@@ -121,7 +133,8 @@ struct ChatModel
             }
             request_emote(*emote);
             history.push_back({ .channel = channel, .text = draft });
-            if (history.size() > 100) history.pop_front();
+            if (history.size() > 100)
+                history.pop_front();
             draft.clear();
             history_cursor.reset();
             saved_draft = {};
@@ -130,25 +143,9 @@ struct ChatModel
             focus_input = false;
             return true;
         }
-        if (!IsValidChatText(draft)) {
-            error = "Enter a message of at most 512 UTF-8 bytes, without control characters.";
+        error = SendMessage(channel, draft, false);
+        if (!error.empty()) {
             return false;
-        }
-        if (channel == ChatChannel::Team && !team_available) {
-            error = "Team chat is unavailable in this mode or for spectators.";
-            return false;
-        }
-        if (!connected || (online && !send) || pending.size() >= 8) {
-            error = "Chat is unavailable or waiting for the server.";
-            return false;
-        }
-        const ChatRequest request{
-            .request_id = next_request++,
-            .channel = channel,
-            .text = draft,
-        };
-        if (next_request == 0) {
-            ++next_request;
         }
         if (history.empty() || history.back().text != draft || history.back().channel != channel) {
             history.push_back({ .channel = channel, .text = draft });
@@ -156,12 +153,36 @@ struct ChatModel
                 history.pop_front();
             }
         }
-        pending.emplace(request.request_id, ChatHistoryEntry{ .channel = channel, .text = draft });
         draft.clear();
         history_cursor.reset();
         saved_draft = {};
         error.clear();
         open = false;
+        return true;
+    }
+
+    std::string SendMessage(ChatChannel destination, const std::string& text, bool from_console)
+    {
+        if (!IsValidChatText(text)) {
+            return "Enter a message of at most 512 UTF-8 bytes, without control characters.";
+        }
+        if (destination == ChatChannel::Team && !team_available) {
+            return "Team chat is unavailable in this mode or for spectators.";
+        }
+        if (!connected || (online && !send) || pending.size() >= 8) {
+            return "Chat is unavailable or waiting for the server.";
+        }
+        const ChatRequest request{
+            .request_id = next_request++,
+            .channel = destination,
+            .text = text,
+        };
+        if (next_request == 0) {
+            ++next_request;
+        }
+        pending.emplace(
+          request.request_id,
+          PendingChatMessage{ .channel = destination, .text = text, .from_console = from_console });
         if (online) {
             send(EncodeChat(request));
         } else {
@@ -181,7 +202,7 @@ struct ChatModel
               .message_id = id,
             });
         }
-        return true;
+        return {};
     }
     void NavigateHistory(bool older)
     {

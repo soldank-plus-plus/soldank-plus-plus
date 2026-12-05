@@ -4,6 +4,7 @@ module;
 #include <array>
 #include <optional>
 #include <string_view>
+#include <utility>
 
 export module Shared.Core.Animations.EmoteTypes;
 import Shared.Core.Types.WeaponType;
@@ -81,22 +82,29 @@ constexpr bool IsValidEmote(Emote emote)
 {
     return emote >= Emote::Tobacco && emote <= Emote::Own;
 }
+constexpr std::array EMOTE_COMMANDS{
+    std::pair{ std::string_view("tabac"), Emote::Tobacco },
+    std::pair{ std::string_view("smoke"), Emote::Smoke },
+    std::pair{ std::string_view("wipe"), Emote::Wipe },
+    std::pair{ std::string_view("groin"), Emote::Groin },
+    std::pair{ std::string_view("takeoff"), Emote::TakeOff },
+    std::pair{ std::string_view("victory"), Emote::Victory },
+    std::pair{ std::string_view("piss"), Emote::Piss },
+    std::pair{ std::string_view("mercy"), Emote::Mercy },
+    std::pair{ std::string_view("pwn"), Emote::Own },
+};
+
 std::optional<Emote> ParseEmoteCommand(std::string_view command)
 {
-    if (command == "/tabac")
-        return Emote::Tobacco;
-    if (command == "/smoke")
-        return Emote::Smoke;
-    if (command == "/takeoff")
-        return Emote::TakeOff;
-    if (command == "/victory")
-        return Emote::Victory;
-    if (command == "/piss")
-        return Emote::Piss;
-    if (command == "/mercy")
-        return Emote::Mercy;
-    if (command == "/pwn")
-        return Emote::Own;
+    if (!command.starts_with('/')) {
+        return std::nullopt;
+    }
+    command.remove_prefix(1);
+    for (const auto& [name, emote] : EMOTE_COMMANDS) {
+        if (command == name) {
+            return emote;
+        }
+    }
     return std::nullopt;
 }
 } // namespace Soldank

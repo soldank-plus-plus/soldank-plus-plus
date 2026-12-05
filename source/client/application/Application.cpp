@@ -48,6 +48,7 @@ import Networking.AssignPlayerIdNetworkEventHandler;
 import Networking.PingCheckNetworkEventHandler;
 import Networking.ChatNetworkEventHandler;
 import Chat.Model;
+import Client.CommandConsole;
 import Shared.Networking.DeliveryMode;
 import Networking.PlayerLeaveNetworkEventHandler;
 import Networking.ProjectilePhysicsNetworkEventHandler;
@@ -474,18 +475,45 @@ void Application::Run()
             client_state_->camera.position = { 0.0F, 0.0F };
         }
     });
-    client_state_->chat.request_emote = [this](Emote emote) {
-        if (!client_state_->client_soldier_id) return;
+    client_state_->console.request_emote = [this](Emote emote) -> std::string {
+        if (!client_state_->client_soldier_id) {
+            return "Emotes require a living soldier.";
+        }
+        const auto soldier_id = *client_state_->client_soldier_id;
+        const auto& soldier = world_->GetSoldier(soldier_id);
+        if (!soldier.IsAlive() || soldier.IsSpectator()) {
+            return "Emotes require a living soldier.";
+        }
         if (application_mode_ == ApplicationMode::Online) {
             networking_client_->SendNetworkMessage(
               { NetworkEvent::EmoteRequest, EmoteRequestPacket{ emote, next_emote_request_++ } },
               DeliveryMode::Reliable);
-        } else {
-            world_->GetStateManager()->TransformSoldier(
-              *client_state_->client_soldier_id, [&](Soldier& soldier) {
-                  SoldierEmotes::Request(soldier, emote);
-              });
+            return {};
         }
+        bool started = false;
+        world_->GetStateManager()->TransformSoldier(soldier_id, [&](Soldier& local_soldier) {
+            started = SoldierEmotes::Request(local_soldier, emote);
+        });
+        return started ? "" : "This emote is unavailable in the soldier's current state.";
+    };
+    client_state_->chat.request_emote = [this](Emote emote) {
+        client_state_->console.request_emote(emote);
+    };
+    client_state_->console.request_kill = [this]() -> std::string {
+        if (!client_state_->chat.connected || !client_state_->client_soldier_id) {
+            return "Kill requires a connected, living soldier.";
+        }
+        const auto soldier_id = *client_state_->client_soldier_id;
+        const auto& soldier = world_->GetSoldier(soldier_id);
+        if (!soldier.IsAlive() || soldier.IsSpectator()) {
+            return "Kill requires a connected, living soldier.";
+        }
+        if (application_mode_ == ApplicationMode::Online) {
+            network_client_session_->SendKillCommand();
+        } else {
+            world_->KillSoldier(soldier_id);
+        }
+        return {};
     };
     audio_events_ = std::make_shared<AudioEvents>();
     weapon_audio_ = std::make_unique<WeaponAudio>(*audio_events_);

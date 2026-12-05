@@ -17,9 +17,12 @@ export namespace Soldank
 class ChatPanel
 {
 public:
-    void Render(ChatModel& model)
+    void Render(ChatModel& model, bool preview_only = false)
     {
-        HandleCloseShortcuts(model);
+        if (!preview_only) {
+            HandleCloseShortcuts(model);
+        }
+        const bool expanded = model.open && !preview_only;
         const auto& io = ImGui::GetIO();
         ImGui::PushFont(ChatFonts::Get({}));
         ImGui::SetNextWindowPos({ 24, std::max(0.0F, io.DisplaySize.y - 340.0F) },
@@ -31,7 +34,7 @@ public:
         ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 8.0F);
         ImGui::PushStyleColor(ImGuiCol_WindowBg, { 0.045F, 0.055F, 0.075F, 0.96F });
         auto flags = static_cast<unsigned int>(ImGuiWindowFlags_NoCollapse);
-        if (!model.open) {
+        if (!expanded) {
             flags |= static_cast<unsigned int>(ImGuiWindowFlags_NoInputs) |
                      static_cast<unsigned int>(ImGuiWindowFlags_NoBackground) |
                      static_cast<unsigned int>(ImGuiWindowFlags_NoFocusOnAppearing);
@@ -41,7 +44,6 @@ public:
             ImGui::PushStyleColor(ImGuiCol_Border, { 0, 0, 0, 0 });
             ImGui::PushStyleColor(ImGuiCol_ChildBg, { 0, 0, 0, 0 });
         }
-        const bool expanded = model.open;
         const bool visible = ImGui::Begin("Chat###GameChat",
                                           expanded ? &model.open : nullptr,
                                           static_cast<ImGuiWindowFlags>(flags));
@@ -76,7 +78,7 @@ public:
             } else {
                 const auto recent = RecentMessages(model);
                 ImGui::BeginDisabled();
-                preview_.Render(recent);
+                preview_.Render(recent, true);
                 ImGui::EndDisabled();
             }
             ImGui::EndChild();

@@ -59,10 +59,17 @@ ImU32 ChatDrawColor(std::uint32_t argb)
     return ImGui::ColorConvertFloat4ToU32({ color.at(0), color.at(1), color.at(2), color.at(3) });
 }
 
+struct TranscriptLine
+{
+    std::string text;
+    std::uint32_t color{};
+};
+
 class SelectableChatTranscript
 {
 public:
-    void Render(const ChatModel& model)
+    template<typename Transcript>
+    void Render(const Transcript& model, bool align_bottom = false)
     {
         const float width = std::max(1.0F, ImGui::GetContentRegionAvail().x);
         const float scale = ImGui::GetFontSize() / ImGui::GetFont()->FontSize;
@@ -83,9 +90,12 @@ public:
         }
         const bool at_bottom = ImGui::GetScrollY() >= ImGui::GetScrollMaxY() - 2.0F;
         const bool new_message = displayed_revision_ != model.revision;
-        const ImVec2 origin = ImGui::GetCursorScreenPos();
-        ImGui::InvisibleButton("##transcript",
-                               { width, std::max(height_, ImGui::GetContentRegionAvail().y) });
+        const float content_height = std::max(height_, ImGui::GetContentRegionAvail().y);
+        auto origin = ImGui::GetCursorScreenPos();
+        if (align_bottom) {
+            origin.y += content_height - height_;
+        }
+        ImGui::InvisibleButton("##transcript", { width, content_height });
         HandleSelection(origin);
         DrawGlyphs(origin);
         if (new_message && at_bottom && !selecting_) {
@@ -172,7 +182,8 @@ private:
         ImU32 color{};
         std::string text;
     };
-    void Build(const ChatModel& model, float width, float size)
+    template<typename Transcript>
+    void Build(const Transcript& model, float width, float size)
     {
         text_.clear();
         glyphs_.clear();
@@ -181,24 +192,9 @@ private:
         font_size_ = size;
         line_height_ = std::ceil(size * 1.3F);
         ImVec2 position{};
-        const ChatStyle plain;
         for (const auto& entry : model.entries) {
             entry_positions_.push_back(position.y);
-            const auto& message = entry.message;
-            const auto channel = ChatLabel(message.kind, message.channel);
-            const auto name_color =
-              message.kind == ChatKind::System ? CHAT_SYSTEM_COLOR : ChatTeamColor(message.team);
-            Append(std::string(channel) + " " + message.name + ": ", plain, name_color, position);
-            const auto body = FormatChat(message.text);
-            const auto color = ChatBodyColor(message.kind, message.channel);
-            for (std::size_t offset = 0; offset < body.text.size();) {
-                const auto end = NextChatCluster(body.text, offset);
-                Append(std::string_view(body.text).substr(offset, end - offset),
-                       body.styles.at(offset),
-                       color,
-                       position);
-                offset = end;
-            }
+            AppendEntry(entry, position);
             text_.push_back('\n');
             position = { 0.0F, position.y + line_height_ };
         }
@@ -206,6 +202,29 @@ private:
         revision_ = model.revision;
         anchor_ = std::min(anchor_, text_.size());
         focus_ = std::min(focus_, text_.size());
+    }
+    void AppendEntry(const TranscriptLine& entry, ImVec2& position)
+    {
+        Append(entry.text, {}, entry.color, position);
+    }
+    void AppendEntry(const ChatEntry& entry, ImVec2& position)
+    {
+        const ChatStyle plain;
+        const auto& message = entry.message;
+        const auto channel = ChatLabel(message.kind, message.channel);
+        const auto name_color =
+          message.kind == ChatKind::System ? CHAT_SYSTEM_COLOR : ChatTeamColor(message.team);
+        Append(std::string(channel) + " " + message.name + ": ", plain, name_color, position);
+        const auto body = FormatChat(message.text);
+        const auto color = ChatBodyColor(message.kind, message.channel);
+        for (std::size_t offset = 0; offset < body.text.size();) {
+            const auto end = NextChatCluster(body.text, offset);
+            Append(std::string_view(body.text).substr(offset, end - offset),
+                   body.styles.at(offset),
+                   color,
+                   position);
+            offset = end;
+        }
     }
     void Append(std::string_view text, ChatStyle style, std::uint32_t color, ImVec2& position)
     {

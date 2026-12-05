@@ -31,6 +31,7 @@ set(client_lib_modules
     chat/ChatPalette.cpp
     chat/ChatModel.cpp
     chat/ChatPanel.cpp
+    console/CommandConsole.cpp
     chat/SelectableChatTranscript.cpp
     networking/event_handlers/ChatNetworkEventHandler.cpp
     audio/AudioEvents.cpp

@@ -12,6 +12,7 @@ export module ClientState;
 import Extern.Glm;
 
 import Chat.Model;
+import Client.CommandConsole;
 import Networking.IConnection;
 import Camera;
 import WeaponVisualEffects;
@@ -139,6 +140,7 @@ struct ClientWorldRenderOptions
 struct ClientState
 {
     ChatModel chat;
+    CommandConsole console;
     WeaponVisualEffects visual_effects;
     SoldierAppearance appearance;
     std::vector<ProjectilePhysicsEvent> projectile_visual_events;

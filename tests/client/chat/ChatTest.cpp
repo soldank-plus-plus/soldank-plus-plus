@@ -12,6 +12,8 @@ import Chat.Formatting;
 import Chat.Palette;
 import Chat.Panel;
 import Chat.Transcript;
+import Client.CommandConsole;
+import Shared.Core.Animations.EmoteTypes;
 import Application.Input.PlatformInput;
 import Application.Input.ApplicationInputController;
 import Shared.Networking.ChatProtocol;
@@ -519,4 +521,73 @@ TEST_F(ChatWidgetTest, InputRegainsFocusAfterResizingTheWindow)
     frame();
     EXPECT_NE(ImGui::FindWindowByName("Chat###GameChat")->Size.x, size.x);
     EXPECT_EQ(model.draft, "after resizing");
+}
+
+TEST_F(ChatWidgetTest, ConsoleSubmitsConsecutiveCommandsAndKeepsItsOwnHistory)
+{
+    ChatModel chat;
+    chat.team_available = true;
+    std::vector<Emote> emotes;
+    CommandConsole console;
+    console.request_emote = [&](Emote emote) {
+        emotes.push_back(emote);
+        return std::string{};
+    };
+    console.open = true;
+    console.focus_input = true;
+    int kills = 0;
+    console.request_kill = [&] {
+        ++kills;
+        return std::string{};
+    };
+    ChatPanel panel;
+    chat.Open(ChatChannel::All);
+    chat.draft = "Unsent chat draft";
+    const auto frame = [&] {
+        ImGui::NewFrame();
+        panel.Render(chat, console.open);
+        console.Render(chat);
+        ImGui::Render();
+    };
+    const auto key = [&](ImGuiKey value) {
+        ImGui::GetIO().AddKeyEvent(value, true);
+        frame();
+        ImGui::GetIO().AddKeyEvent(value, false);
+        frame();
+    };
+    const auto command = [&](const char* text) {
+        ImGui::GetIO().AddInputCharactersUTF8(text);
+        frame();
+        key(ImGuiKey_Enter);
+        frame();
+    };
+
+    ImGui::GetIO().AddInputCharactersUTF8("`");
+    frame();
+    frame();
+    frame();
+    command("victory");
+    command("/victory");
+    command("say /victory");
+    command("/teamsay Team message");
+    command("kill");
+    key(ImGuiKey_UpArrow);
+    key(ImGuiKey_Enter);
+    EXPECT_TRUE(console.open);
+    EXPECT_TRUE(chat.open);
+    EXPECT_EQ(chat.draft, "Unsent chat draft");
+    const auto* chat_window = ImGui::FindWindowByName("Chat###GameChat");
+    ASSERT_NE(chat_window, nullptr);
+    ASSERT_EQ(chat_window->DC.ChildWindows.Size, 1);
+    const auto* preview = chat_window->DC.ChildWindows.front();
+    EXPECT_NE(preview->Flags & ImGuiWindowFlags_NoInputs, 0);
+    EXPECT_GT(preview->DrawList->VtxBuffer.Size, 0);
+    EXPECT_EQ(emotes, (std::vector{ Emote::Victory, Emote::Victory }));
+    EXPECT_EQ(kills, 2);
+    ASSERT_EQ(chat.entries.size(), 2U);
+    EXPECT_EQ(chat.entries.at(0).message.channel, ChatChannel::All);
+    EXPECT_EQ(chat.entries.at(0).message.text, "/victory");
+    EXPECT_EQ(chat.entries.at(1).message.channel, ChatChannel::Team);
+    EXPECT_EQ(chat.entries.at(1).message.text, "Team message");
+    EXPECT_TRUE(chat.history.empty());
 }

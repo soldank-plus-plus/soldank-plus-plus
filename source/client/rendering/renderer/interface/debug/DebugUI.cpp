@@ -15,6 +15,7 @@ import Extern.Glm;
 
 import ClientState;
 import Chat.Panel;
+import Client.CommandConsole;
 
 import Shared.Core.State.StateManager;
 import Shared.Core.State.Control;
@@ -603,7 +604,8 @@ void Render(const StateManager& game_state_manager,
     RenderFrameContents(game_state_manager, client_state, fps);
     RenderNetworkStats(client_state.network);
     static ChatPanel chat_panel;
-    chat_panel.Render(client_state.chat);
+    chat_panel.Render(client_state.chat, client_state.console.open);
+    client_state.console.Render(client_state.chat);
     ImGui::Render();
     ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
 }
