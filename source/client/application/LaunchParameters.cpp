@@ -39,7 +39,10 @@ struct ParsedLaunchParameters
     std::string game_mode{ "sandbox" };
     bool survival{};
     WindowSizeMode window_size_mode = WindowBackendAdapter::GetDefaultWindowSizeMode();
+    int window_width = Config::INITIAL_WINDOW_WIDTH;
+    int window_height = Config::INITIAL_WINDOWS_HEIGHT;
     int fps_limit = Config::FPS_LIMIT;
+    bool debug_draw = Config::DEBUG_DRAW;
     bool is_debug_ui_enabled = false;
 };
 
@@ -53,10 +56,9 @@ public:
     virtual ParsedLaunchParameters Parse() const = 0;
 };
 
-ParsedLaunchParameters ParseLaunchParameters(const ParameterValues& parameter_values)
+ParsedLaunchParameters ParseLaunchParameters(const ParameterValues& parameter_values,
+                                             ParsedLaunchParameters parsed_values = {})
 {
-    ParsedLaunchParameters parsed_values;
-
     const auto has = [&parameter_values](std::string_view name) {
         return parameter_values.contains(std::string{ name });
     };
@@ -127,7 +129,7 @@ ParsedLaunchParameters ParseLaunchParameters(const ParameterValues& parameter_va
         }
     }
 
-    parsed_values.is_debug_ui_enabled = has("debug-ui");
+    parsed_values.is_debug_ui_enabled = parsed_values.is_debug_ui_enabled || has("debug-ui");
     parsed_values.is_parsing_successful = true;
     return parsed_values;
 }

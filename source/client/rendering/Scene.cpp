@@ -1,6 +1,5 @@
 module;
 
-#include "application/config/Config.hpp"
 #include <glad/glad.h>
 
 #include <array>
@@ -394,7 +393,7 @@ void Scene::RenderEditorOverlay(const StateManager& game_state_manager, ClientSt
 void Scene::RenderDebugMouseAim(const StateManager& game_state_manager,
                                 const ClientState& client_state)
 {
-    if (Config::DEBUG_DRAW) {
+    if (client_state.debug_render.draw_mouse_aim) {
         game_state_manager.ForEachSoldier([&](const auto& soldier) {
             rectangle_renderer_.Render(
               client_state.camera.view.GetView(),

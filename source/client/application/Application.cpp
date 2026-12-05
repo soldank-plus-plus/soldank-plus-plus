@@ -180,7 +180,8 @@ Application::Application(const std::vector<const char*>& cli_parameters)
 
     std::string map_path;
 
-    window_ = std::make_unique<Window>();
+    window_ = std::make_unique<Window>(
+      "Soldank++", parsed_launch_parameters.window_width, parsed_launch_parameters.window_height);
     world_ = std::make_shared<World>();
     if (application_mode_ == ApplicationMode::Local) {
         auto definition = MakeBuiltinGameModeRegistry().Create(parsed_launch_parameters.game_mode);
@@ -219,6 +220,7 @@ Application::Application(const std::vector<const char*>& cli_parameters)
       *window_, *world_, *client_state_, client_runtime_, game_session_);
     player_controller_ =
       std::make_unique<PlayerController>(*world_, *window_, client_state_, *input_controller_);
+    client_state_->debug_render.draw_mouse_aim = parsed_launch_parameters.debug_draw;
     client_state_->debug_render.is_game_debug_interface_enabled =
       parsed_launch_parameters.is_debug_ui_enabled;
 

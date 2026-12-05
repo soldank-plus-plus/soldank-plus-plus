@@ -114,6 +114,7 @@ struct ClientNetworkState
 
 struct ClientDebugRenderState
 {
+    bool draw_mouse_aim = false;
     bool draw_colliding_polygons = false;
     bool draw_soldier_hitboxes = false;
     bool draw_bullet_hitboxes = false;

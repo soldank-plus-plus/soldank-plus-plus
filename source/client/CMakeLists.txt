@@ -45,6 +45,7 @@ set(client_lib_modules
     application/Application.cpp
     application/ClientModes.cpp
     application/LaunchParameters.cpp
+    application/config/ClientConfig.cpp
     application/cli/CommandLineParameters.cpp
     application/window/Window.cpp
     application/window/WindowBackendAdapter.cpp

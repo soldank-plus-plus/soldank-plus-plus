@@ -2,6 +2,7 @@ module;
 
 #include <cxxopts.hpp>
 
+#include <exception>
 #include <iostream>
 #include <memory>
 #include <string>
@@ -11,6 +12,7 @@ module;
 export module Application.CLI.CommandLineParameters;
 
 import Application.LaunchParameters;
+import Application.ClientConfig;
 
 import Extern.Spdlog;
 
@@ -65,6 +67,9 @@ ParsedLaunchParameters CommandLineParameters::Parse() const
 
         if (result.count("help") != 0) {
             std::cout << options.help({ "", "Group" }) << std::endl;
+            std::cout << "\nConfiguration commands:\n"
+                      << "  config <name> [value]\n"
+                      << "  print-config [--json]\n";
             return parsed_values;
         }
 
@@ -92,9 +97,9 @@ ParsedLaunchParameters CommandLineParameters::Parse() const
         add_value("game-mode");
         add_flag("survival");
         add_value("max-fps");
-        return ParseLaunchParameters(parameter_values);
-    } catch (const cxxopts::exceptions::exception& e) {
-        Spdlog::critical("error parsing options {}", e.what());
+        return ParseLaunchParameters(parameter_values, LoadClientConfig());
+    } catch (const std::exception& e) {
+        Spdlog::critical("Could not load client startup options: {}", e.what());
         return parsed_values;
     }
     return parsed_values;

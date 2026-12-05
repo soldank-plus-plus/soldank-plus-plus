@@ -9,12 +9,16 @@
 #endif
 
 #include <exception>
+#include <optional>
 #ifdef __EMSCRIPTEN__
 #include <emscripten.h>
 #endif
 
 // #include "application/Application.hpp"
 import Application;
+#ifndef __EMSCRIPTEN__
+import Application.ClientConfig;
+#endif
 
 // TODO: odkomentować
 // #ifdef _WIN32
@@ -28,6 +32,9 @@ int main(int argc, const char* argv[])
     app->Run();
     emscripten_exit_with_live_runtime();
 #else
+    if (const auto status = Soldank::RunClientConfigCommand(argc, argv)) {
+        return *status;
+    }
     Soldank::Application app(argc, argv);
     app.Run();
 #endif

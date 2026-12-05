@@ -34,6 +34,13 @@ Table ParseFile(std::string_view file_path)
     return toml::parse_file(file_path);
 }
 
+std::string FormatJson(const Table& table)
+{
+    std::ostringstream stream;
+    stream << toml::json_formatter{ table };
+    return stream.str();
+}
+
 std::string Format(const Table& table)
 {
     std::ostringstream stream;
