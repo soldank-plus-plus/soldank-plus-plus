@@ -160,8 +160,10 @@ public:
                   return;
               }
               const auto* mode = state->GetGameMode();
-              const auto team = mode != nullptr && mode->Settings().team_count > 0
-                                  ? state->GetSoldier(soldier).team
+              const auto soldier_team = state->GetSoldier(soldier).team;
+              const auto team = soldier_team == TeamType::Spectator ||
+                                    (mode != nullptr && mode->Settings().team_count > 0)
+                                  ? soldier_team
                                   : TeamType::None;
               peers.push_back({
                 .connection_id = connection,

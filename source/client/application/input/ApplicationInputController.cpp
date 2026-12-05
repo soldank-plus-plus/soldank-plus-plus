@@ -162,7 +162,8 @@ public:
             const auto* mode = world_.GetStateManager()->GetGameMode();
             client_state_.chat.local_team = soldier.team;
             client_state_.chat.team_available =
-              mode != nullptr && mode->Settings().team_count > 0 && IsChatTeam(soldier.team);
+              soldier.IsSpectator() ||
+              (mode != nullptr && mode->Settings().team_count > 0 && IsChatTeam(soldier.team));
         } else {
             client_state_.chat.team_available = false;
         }

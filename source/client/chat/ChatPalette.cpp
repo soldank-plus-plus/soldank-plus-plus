@@ -9,6 +9,7 @@ import Shared.Networking.ChatProtocol;
 export namespace Soldank
 {
 constexpr std::uint32_t CHAT_PUBLIC_COLOR = 0xEEEFFEEA;
+constexpr std::uint32_t CHAT_SPECTATOR_COLOR = 0xF5DF7AB0;
 constexpr std::uint32_t CHAT_TEAM_COLOR = 0xEEFEDA7C;
 constexpr std::uint32_t CHAT_SYSTEM_COLOR = 0xF9FBDA22;
 
@@ -43,11 +44,14 @@ std::string_view ChatLabel(ChatKind kind, ChatChannel channel)
     }
     return channel == ChatChannel::Team ? "[Team]" : "[All]";
 }
-std::uint32_t ChatBodyColor(ChatKind kind, ChatChannel channel)
+std::uint32_t ChatBodyColor(ChatKind kind, ChatChannel channel, TeamType team)
 {
     if (kind == ChatKind::System) {
         return CHAT_SYSTEM_COLOR;
     }
-    return channel == ChatChannel::Team ? CHAT_TEAM_COLOR : CHAT_PUBLIC_COLOR;
+    if (channel == ChatChannel::Team) {
+        return CHAT_TEAM_COLOR;
+    }
+    return team == TeamType::Spectator ? CHAT_SPECTATOR_COLOR : CHAT_PUBLIC_COLOR;
 }
 } // namespace Soldank

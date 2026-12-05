@@ -63,7 +63,7 @@ struct ChatResult
 
 bool IsChatTeam(TeamType team)
 {
-    return team >= TeamType::Alpha && team <= TeamType::Delta;
+    return team >= TeamType::Alpha && team <= TeamType::Spectator;
 }
 
 bool IsAllowedChatCodepoint(std::uint32_t value)

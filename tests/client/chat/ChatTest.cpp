@@ -49,6 +49,8 @@ TEST(ChatTest, PaletteUsesMessageColorsRatherThanShirtColors)
     EXPECT_EQ(ChatTeamColor(TeamType::Bravo), 0xFF3131DFU);
     EXPECT_EQ(ChatTeamColor(TeamType::Charlie), 0xFFDFDF31U);
     EXPECT_EQ(ChatTeamColor(TeamType::Delta), 0xFF31DF31U);
+    EXPECT_EQ(ChatBodyColor(ChatKind::Player, ChatChannel::All, TeamType::Spectator), 0xF5DF7AB0U);
+    EXPECT_EQ(ChatBodyColor(ChatKind::Player, ChatChannel::Team, TeamType::Spectator), 0xEEFEDA7CU);
     const auto rgba = ChatArgb(0x80402010);
     EXPECT_FLOAT_EQ(rgba.at(0), 64.0F / 255.0F);
     EXPECT_FLOAT_EQ(rgba.at(3), 128.0F / 255.0F);

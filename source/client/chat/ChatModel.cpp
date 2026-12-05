@@ -63,7 +63,7 @@ struct ChatModel
         channel = requested;
         error.clear();
         if (channel == ChatChannel::Team && !team_available) {
-            error = "Team chat is unavailable in this mode or for spectators.";
+            error = "Team chat is unavailable.";
         }
     }
     void Receive(const ChatDelivery& delivery)
@@ -167,7 +167,7 @@ struct ChatModel
             return "Enter a message of at most 512 UTF-8 bytes, without control characters.";
         }
         if (destination == ChatChannel::Team && !team_available) {
-            return "Team chat is unavailable in this mode or for spectators.";
+            return "Team chat is unavailable.";
         }
         if (!connected || (online && !send) || pending.size() >= 8) {
             return "Chat is unavailable or waiting for the server.";

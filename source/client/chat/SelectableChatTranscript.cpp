@@ -212,11 +212,13 @@ private:
         const ChatStyle plain;
         const auto& message = entry.message;
         const auto channel = ChatLabel(message.kind, message.channel);
+        const auto color = ChatBodyColor(message.kind, message.channel, message.team);
         const auto name_color =
-          message.kind == ChatKind::System ? CHAT_SYSTEM_COLOR : ChatTeamColor(message.team);
+          message.kind == ChatKind::System || message.team == TeamType::Spectator
+            ? color
+            : ChatTeamColor(message.team);
         Append(std::string(channel) + " " + message.name + ": ", plain, name_color, position);
         const auto body = FormatChat(message.text);
-        const auto color = ChatBodyColor(message.kind, message.channel);
         for (std::size_t offset = 0; offset < body.text.size();) {
             const auto end = NextChatCluster(body.text, offset);
             Append(std::string_view(body.text).substr(offset, end - offset),

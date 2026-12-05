@@ -56,18 +56,35 @@ TEST_F(ChatServiceTest, PublicAndTeamRoutingUsesCurrentAuthoritativeMembership)
     EXPECT_EQ(DeliveryRecipients(), (std::vector<unsigned int>{ 1 }));
     EXPECT_EQ(snapshot->name, "Alpha");
 }
-TEST_F(ChatServiceTest, SpectatorsNoTeamAndUnknownSendersCannotLeakTeamMessages)
+TEST_F(ChatServiceTest, SpectatorTeamMessagesReachOnlyCurrentSpectators)
 {
+    peers.at(2).team = TeamType::Spectator;
     service.Receive(4, { .request_id = 1, .channel = ChatChannel::Team, .text = "private" });
+    EXPECT_EQ(DeliveryRecipients(), (std::vector<unsigned int>{ 3, 4 }));
+    const auto delivery = DecodeChatDelivery(sent.front().second);
+    ASSERT_TRUE(delivery);
+    EXPECT_EQ(delivery->team, TeamType::Spectator);
+    EXPECT_EQ(delivery->channel, ChatChannel::Team);
+
+    peers.at(2).team = TeamType::Bravo;
+    sent.clear();
+    service.Receive(4, { .request_id = 2, .channel = ChatChannel::Team, .text = "still private" });
+    EXPECT_EQ(DeliveryRecipients(), (std::vector<unsigned int>{ 4 }));
+
+    sent.clear();
+    service.Receive(4, { .request_id = 3, .channel = ChatChannel::All, .text = "public" });
+    EXPECT_EQ(DeliveryRecipients(), (std::vector<unsigned int>{ 1, 2, 3, 4 }));
+}
+
+TEST_F(ChatServiceTest, NoTeamAndUnknownSendersCannotLeakTeamMessages)
+{
+    peers.at(0).team = TeamType::None;
+    service.Receive(1, { .request_id = 2, .channel = ChatChannel::Team, .text = "private" });
     EXPECT_TRUE(DeliveryRecipients().empty());
     ASSERT_EQ(sent.size(), 1U);
     const auto result = DecodeChatResult(sent.front().second);
     ASSERT_TRUE(result);
     EXPECT_EQ(result->status, ChatStatus::NoTeam);
-    sent.clear();
-    peers.at(0).team = TeamType::None;
-    service.Receive(1, { .request_id = 2, .channel = ChatChannel::Team, .text = "private" });
-    EXPECT_TRUE(DeliveryRecipients().empty());
     sent.clear();
     service.Receive(99, { .request_id = 3, .text = "forged" });
     EXPECT_TRUE(sent.empty());
