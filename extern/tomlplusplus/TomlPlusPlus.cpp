@@ -1,12 +1,10 @@
 module;
 
-#include <sstream>
-#include <string>
-#include <string_view>
-
 #include <toml++/toml.hpp>
 
 export module Extern.TomlPlusPlus;
+
+import std;
 
 export namespace Toml
 {

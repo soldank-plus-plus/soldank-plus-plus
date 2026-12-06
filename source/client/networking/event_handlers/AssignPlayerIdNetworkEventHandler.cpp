@@ -1,9 +1,6 @@
-module;
-
-#include <cstdint>
-#include <memory>
-
 export module Networking.AssignPlayerIdNetworkEventHandler;
+
+import std;
 
 import ClientState;
 

@@ -1,13 +1,6 @@
-module;
-
-#include <algorithm>
-#include <cmath>
-#include <cstdint>
-#include <vector>
-#include <numbers>
-#include <utility>
-
 export module Shared.Core.Physics.Weapons.WeaponPhysics;
+
+import std;
 
 import Extern.Glm;
 import Shared.Core.Entities.Soldier;

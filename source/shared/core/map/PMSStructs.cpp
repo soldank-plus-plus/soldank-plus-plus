@@ -1,11 +1,6 @@
-module;
-
-#include <vector>
-#include <cmath>
-#include <array>
-#include <string>
-
 export module Shared.Core.Map.PMSStructs;
+
+import std;
 
 import Shared.Core.Map.PMSConstants;
 import Shared.Core.Map.PMSEnums;

@@ -1,19 +1,6 @@
-module;
-
-#include <array>
-#include <charconv>
-#include <cstdint>
-#include <filesystem>
-#include <fstream>
-#include <iostream>
-#include <limits>
-#include <optional>
-#include <stdexcept>
-#include <string>
-#include <string_view>
-#include <utility>
-
 export module Application.ClientConfig;
+
+import std;
 
 import Application.LaunchParameters;
 import Application.WindowBackendAdapter;

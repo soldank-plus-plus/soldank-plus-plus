@@ -2,10 +2,9 @@ module;
 
 #include "imgui.h"
 
-#include <filesystem>
-#include <stdexcept>
-
 export module ImGuiThemes;
+
+import std;
 
 namespace Soldank
 {

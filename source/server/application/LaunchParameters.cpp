@@ -1,12 +1,6 @@
-module;
-
-#include <charconv>
-#include <cstdint>
-#include <optional>
-#include <stdexcept>
-#include <string_view>
-
 export module Application.ServerLaunchParameters;
+
+import std;
 
 import Extern.Spdlog;
 

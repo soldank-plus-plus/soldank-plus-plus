@@ -1,11 +1,6 @@
-module;
-
-#include <cstdint>
-#include <optional>
-#include <variant>
-#include <array>
-
 export module Shared.Core.Simulation.SimulationCommands;
+
+import std;
 
 import Extern.Glm;
 import Shared.Core.Entities.Soldier;

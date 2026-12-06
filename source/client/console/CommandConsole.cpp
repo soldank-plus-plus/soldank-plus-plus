@@ -1,17 +1,9 @@
 module;
 #include "imgui.h"
-#include <algorithm>
-#include <array>
-#include <cstddef>
-#include <cstdint>
-#include <deque>
-#include <functional>
-#include <optional>
-#include <string>
-#include <string_view>
-#include <vector>
 
 export module Client.CommandConsole;
+
+import std;
 
 import Chat.Model;
 import Chat.Transcript;

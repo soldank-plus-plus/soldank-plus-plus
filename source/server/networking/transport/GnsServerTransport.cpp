@@ -1,9 +1,6 @@
-module;
-
-#include <span>
-#include <string>
-
 export module Networking.Transport.GnsServerTransport;
+
+import std;
 
 import Networking.Transport.TransportTypes;
 

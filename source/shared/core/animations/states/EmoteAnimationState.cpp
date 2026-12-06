@@ -1,7 +1,6 @@
-module;
-#include <optional>
-
 export module Shared.Core.Animations.States:EmoteAnimationState;
+
+import std;
 import Shared.Core.Animations;
 import Shared.Core.Physics.Constants;
 

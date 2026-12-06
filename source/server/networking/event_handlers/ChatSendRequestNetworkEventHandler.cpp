@@ -1,8 +1,6 @@
-module;
-#include <optional>
-#include <functional>
-
 export module Networking.ChatSendRequestNetworkEventHandler;
+
+import std;
 
 import Server.Chat.ChatService;
 import Shared.Networking.NetworkEventDispatcher;

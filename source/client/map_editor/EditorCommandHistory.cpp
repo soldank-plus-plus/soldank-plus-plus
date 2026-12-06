@@ -1,10 +1,6 @@
-module;
-
-#include <memory>
-#include <utility>
-#include <vector>
-
 export module MapEditor.EditorCommandHistory;
+
+import std;
 
 import ClientState;
 import MapEditorAction;

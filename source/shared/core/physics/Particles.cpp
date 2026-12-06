@@ -2,14 +2,9 @@ module;
 
 #include "spdlog/spdlog.h"
 
-#include <filesystem>
-#include <fstream>
-#include <map>
-#include <memory>
-#include <vector>
-#include <string>
-
 export module Shared.Core.Physics.Particles;
+
+import std;
 
 import Extern.Glm;
 

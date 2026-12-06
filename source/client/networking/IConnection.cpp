@@ -1,11 +1,6 @@
-module;
-
-#include <chrono>
-#include <cstdint>
-#include <deque>
-#include <memory>
-
 export module Networking.IConnection;
+
+import std;
 
 import Shared.Networking.NetworkEventDispatcher;
 import Shared.Networking.NetworkMessage;

@@ -1,9 +1,6 @@
-module;
-
-#include <cstdint>
-#include <optional>
-
 export module Shared.Core.Physics.Bullets.BulletTypes;
+
+import std;
 
 import Extern.Glm;
 

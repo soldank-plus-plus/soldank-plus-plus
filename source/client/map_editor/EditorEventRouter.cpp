@@ -1,10 +1,6 @@
-module;
-
-#include <span>
-#include <variant>
-#include <vector>
-
 export module MapEditor.EditorEventRouter;
+
+import std;
 
 import MapEditorState;
 

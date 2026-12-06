@@ -1,8 +1,6 @@
-module;
-
-#include <cstdint>
-
 export module Networking.EventHandlers.TeamSwitchRequestNetworkEventHandler;
+
+import std;
 
 import Networking.IGameServer;
 import Runtime.ServerCommandQueues;

@@ -1,18 +1,6 @@
-module;
-
-#include <cstdint>
-#include <sstream>
-#include <string>
-#include <vector>
-
-#include <utility>
-#include <cctype>
-#include <algorithm>
-#include <chrono>
-#include <thread>
-#include <format>
-
 export module Networking.LobbyClient;
+
+import std;
 
 import Extern.Httplib;
 import Extern.Spdlog;

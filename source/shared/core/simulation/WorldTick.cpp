@@ -1,10 +1,6 @@
-module;
-
-#include <span>
-#include <vector>
-#include <cstdint>
-
 export module Shared.Core.Simulation.WorldTick;
+
+import std;
 
 import Shared.Core.Simulation.SimulationCommands;
 import Shared.Core.Simulation.SimulationEvents;

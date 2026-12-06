@@ -1,13 +1,10 @@
 module;
 
-#include <cstdint>
-#include <memory>
-#include <optional>
-#include <vector>
-
 #include <spdlog/spdlog.h>
 
 export module Shared.Core.Animations.States:LegsRunAnimationState;
+
+import std;
 
 import Shared.Core.Animations;
 import :CommonAnimationStateTransitions;

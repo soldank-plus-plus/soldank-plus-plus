@@ -1,9 +1,6 @@
 #include <gtest/gtest.h>
 
-#include <cstdint>
-#include <limits>
-#include <list>
-
+import std;
 import Networking.ReconciliationTimeline;
 
 import Shared.Networking.NetworkPackets;

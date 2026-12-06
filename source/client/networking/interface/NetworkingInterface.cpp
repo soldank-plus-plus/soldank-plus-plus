@@ -1,12 +1,6 @@
-module;
-
-#include <vector>
-#include <functional>
-#include <array>
-#include <memory>
-#include <cstdint>
-
 export module Networking.NetworkingInterface;
+
+import std;
 
 import Networking.Connection;
 import Extern.GameNetworkingSockets;

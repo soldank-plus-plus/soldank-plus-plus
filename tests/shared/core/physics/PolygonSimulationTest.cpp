@@ -1,15 +1,6 @@
 #include <gtest/gtest.h>
-#include <array>
-#include <memory>
-#include <limits>
-#include <vector>
-#include <filesystem>
-#include <fstream>
-#include <iterator>
-#include <cstring>
-#include <cstdint>
-#include <stdexcept>
 
+import std;
 import Extern.Glm;
 import Shared.Core.World;
 import Shared.Core.Physics.Bullets.BulletEffects;

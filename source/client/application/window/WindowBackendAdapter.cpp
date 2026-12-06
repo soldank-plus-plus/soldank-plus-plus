@@ -6,13 +6,13 @@ module;
 
 #include <GLFW/glfw3.h>
 
-#include <cstdint>
-
 #ifdef __EMSCRIPTEN__
 #include <emscripten/emscripten.h>
 #endif
 
 export module Application.WindowBackendAdapter;
+
+import std;
 
 import Extern.Spdlog;
 

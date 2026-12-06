@@ -3,12 +3,7 @@
 #include <EGL/eglext.h>
 #include <gtest/gtest.h>
 
-#include <algorithm>
-#include <array>
-#include <cstdint>
-#include <memory>
-#include <vector>
-
+import std;
 import Extern.Glm;
 import SpritesManager;
 import BulletRenderer;

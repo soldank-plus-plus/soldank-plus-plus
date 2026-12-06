@@ -1,10 +1,6 @@
-module;
-
-#include <algorithm>
-#include <cmath>
-#include <numbers>
-
 export module SoldierVisuals;
+
+import std;
 
 import Extern.Glm;
 

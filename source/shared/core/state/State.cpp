@@ -1,12 +1,6 @@
-module;
-
-#include <memory>
-#include <utility>
-#include <vector>
-#include <array>
-#include <deque>
-
 export module Shared.Core.State.State;
+
+import std;
 
 import Shared.Core.Physics.Particles;
 import Shared.Core.Animations;

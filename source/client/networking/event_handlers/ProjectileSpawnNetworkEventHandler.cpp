@@ -1,12 +1,6 @@
-module;
-
-#include <algorithm>
-#include <cmath>
-#include <cstdint>
-#include <memory>
-#include <utility>
-
 export module Networking.ProjectileSpawnNetworkEventHandler;
+
+import std;
 
 import ClientState;
 import Shared.Core.Entities.Bullet;

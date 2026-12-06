@@ -1,9 +1,6 @@
-module;
-
-#include <cstdint>
-#include <span>
-
 export module Shared.Core.Map.Polygons.PolygonBackgroundState;
+
+import std;
 
 import Shared.Core.Map.PMSEnums;
 import Shared.Core.Map.PMSStructs;

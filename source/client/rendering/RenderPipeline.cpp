@@ -1,8 +1,6 @@
-module;
-
-#include <memory>
-
 export module RenderPipeline;
+
+import std;
 
 import Application.ClientModes;
 import ClientState;

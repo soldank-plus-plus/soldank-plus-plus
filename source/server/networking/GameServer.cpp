@@ -1,16 +1,6 @@
-module;
-
-#include <memory>
-#include <cassert>
-#include <cstdint>
-#include <optional>
-#include <span>
-#include <string>
-#include <string_view>
-#include <unordered_map>
-#include <vector>
-
 export module Networking.GameServer;
+
+import std;
 
 import Networking.IGameServer;
 import Networking.ChatSendRequestNetworkEventHandler;

@@ -1,13 +1,6 @@
-module;
-#include <array>
-#include <cmath>
-#include <cstdint>
-#include <map>
-#include <stdexcept>
-#include <string>
-#include <vector>
-#include <set>
 export module MovementScenarios.Definition;
+
+import std;
 export import MovementScenarios.Id;
 export import Extern.Glm;
 export import Shared.Core.Map.PMSStructs;

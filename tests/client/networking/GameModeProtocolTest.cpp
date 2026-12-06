@@ -1,7 +1,6 @@
 #include <gtest/gtest.h>
 
-#include <memory>
-
+import std;
 import Shared.Core.World;
 import Shared.Core.GameModes.BuiltinGameModes;
 import Shared.Core.GameModes.GameModeRuntime;

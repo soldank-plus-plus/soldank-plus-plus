@@ -2,8 +2,7 @@
 
 #include "core/math/Glm.hpp"
 
-#include <vector>
-
+import std;
 import Shared.Core.Map.MapDocument;
 import Shared.Core.Map.Map;
 import Shared.Core.Map.PMSEnums;

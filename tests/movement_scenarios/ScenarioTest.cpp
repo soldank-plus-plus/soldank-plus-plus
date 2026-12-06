@@ -1,8 +1,6 @@
 #include <gtest/gtest.h>
-#include <array>
-#include <filesystem>
-#include <fstream>
-#include <stdexcept>
+
+import std;
 import MovementScenarios.Catalog;
 import MovementScenarios.Runner;
 import MovementScenarios.Export;

@@ -7,12 +7,9 @@ module;
 #include <ft2build.h>
 #include FT_FREETYPE_H
 
-#include <array>
-#include <map>
-#include <string>
-#include <vector>
-
 export module TextRenderer;
+
+import std;
 
 import Extern.Glm;
 import Shader;

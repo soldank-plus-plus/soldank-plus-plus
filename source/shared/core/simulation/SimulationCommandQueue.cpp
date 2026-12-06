@@ -1,9 +1,6 @@
-module;
-
-#include <utility>
-#include <vector>
-
 export module Shared.Core.Simulation.SimulationCommandQueue;
+
+import std;
 
 import Shared.Core.Simulation.SimulationCommands;
 

@@ -1,15 +1,6 @@
-module;
-
-#include <algorithm>
-#include <cstddef>
-#include <cstdint>
-#include <iterator>
-#include <optional>
-#include <string>
-#include <utility>
-#include <vector>
-
 export module MapEditor.EditorDocumentTabs;
+
+import std;
 
 import MapEditor.EditorCommandHistory;
 

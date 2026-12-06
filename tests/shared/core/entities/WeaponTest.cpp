@@ -1,7 +1,6 @@
 #include <gtest/gtest.h>
 
-#include <cstdint>
-
+import std;
 import Shared.Core.Entities.Weapon;
 import Shared.Core.Entities.WeaponParameters;
 import Shared.Core.Entities.Soldier;

@@ -1,10 +1,6 @@
 #include <gtest/gtest.h>
 
-#include <algorithm>
-#include <ranges>
-#include <string_view>
-#include <array>
-
+import std;
 import Shared.Core.Utility.Getline;
 
 void AssertEqMultipleLines(std::stringstream& data_buffer,

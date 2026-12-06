@@ -1,12 +1,6 @@
-module;
-
-#include <array>
-#include <functional>
-#include <memory>
-#include <optional>
-#include <utility>
-
 export module PolygonTool;
+
+import std;
 
 import Extern.Glm;
 

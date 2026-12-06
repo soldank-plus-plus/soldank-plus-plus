@@ -1,10 +1,6 @@
-module;
-
-#include <cstdint>
-#include <vector>
-#include <optional>
-
 export module Shared.Core.Entities.Bullet;
+
+import std;
 
 import Extern.Glm;
 

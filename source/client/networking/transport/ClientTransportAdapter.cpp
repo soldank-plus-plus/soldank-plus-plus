@@ -1,11 +1,6 @@
-module;
-
-#include <cstdint>
-#include <memory>
-#include <functional>
-#include <span>
-
 export module Networking.Transport.ClientTransportAdapter;
+
+import std;
 
 import Networking.IConnection;
 #ifdef SOLDANK_WEBASM_CLIENT_TRANSPORT

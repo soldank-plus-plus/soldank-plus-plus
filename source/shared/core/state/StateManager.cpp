@@ -1,16 +1,10 @@
 module;
 
 #include "spdlog/spdlog.h"
-#include <algorithm>
-#include <utility>
-#include <memory>
-#include <filesystem>
-#include <functional>
-#include <random>
-#include <stdexcept>
-#include <vector>
 
 export module Shared.Core.State.StateManager;
+
+import std;
 
 import Extern.Glm;
 

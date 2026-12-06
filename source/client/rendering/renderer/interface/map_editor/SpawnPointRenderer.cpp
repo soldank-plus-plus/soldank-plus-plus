@@ -4,14 +4,9 @@ module;
 
 #include <glad/glad.h>
 
-#include <filesystem>
-#include <utility>
-#include <vector>
-#include <array>
-#include <optional>
-#include <string>
-
 export module SpawnPointRenderer;
+
+import std;
 
 import Extern.Glm;
 

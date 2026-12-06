@@ -4,12 +4,9 @@ module;
 
 #include <glad/glad.h>
 
-#include <filesystem>
-#include <vector>
-#include <span>
-#include <optional>
-
 export module BackgroundRenderer;
+
+import std;
 
 import Extern.Glm;
 

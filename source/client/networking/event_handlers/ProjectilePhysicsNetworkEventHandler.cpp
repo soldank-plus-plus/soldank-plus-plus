@@ -1,10 +1,6 @@
-module;
-
-#include <memory>
-#include <algorithm>
-#include <cstdint>
-
 export module Networking.ProjectilePhysicsNetworkEventHandler;
+
+import std;
 
 import Extern.Glm;
 import ClientState;

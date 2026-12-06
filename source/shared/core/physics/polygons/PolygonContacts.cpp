@@ -1,9 +1,6 @@
-module;
-
-#include <cstdint>
-#include <vector>
-
 export module Shared.Core.Physics.Polygons.PolygonContacts;
+
+import std;
 
 import Extern.Glm;
 import Shared.Core.Map.Map;

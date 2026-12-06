@@ -1,9 +1,6 @@
-module;
-
-#include <cmath>
-#include <cstdint>
-
 export module Shared.Core.Physics.Weapons.StationaryWeaponPhysics;
+
+import std;
 
 import Extern.Glm;
 import Shared.Core.Entities.Item;

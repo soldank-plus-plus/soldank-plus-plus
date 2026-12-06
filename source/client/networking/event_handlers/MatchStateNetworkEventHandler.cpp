@@ -1,14 +1,6 @@
-module;
-
-#include <memory>
-#include <optional>
-#include <string>
-#include <utility>
-#include <filesystem>
-#include <exception>
-#include <cstdint>
-
 export module Networking.MatchStateNetworkEventHandler;
+
+import std;
 
 import Shared.Core.IWorld;
 import Shared.Core.State.StateManager;

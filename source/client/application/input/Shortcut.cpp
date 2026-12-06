@@ -2,12 +2,9 @@ module;
 
 #include <GLFW/glfw3.h>
 
-#include <array>
-#include <cstddef>
-#include <string>
-#include <string_view>
-
 export module Application.Input.Shortcut;
+
+import std;
 
 export namespace Soldank
 {

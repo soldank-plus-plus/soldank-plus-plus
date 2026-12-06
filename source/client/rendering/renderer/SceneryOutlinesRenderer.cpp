@@ -4,10 +4,9 @@ module;
 
 #include <glad/glad.h>
 
-#include <optional>
-#include <vector>
-
 export module SceneryOutlinesRenderer;
+
+import std;
 
 import Extern.Glm;
 

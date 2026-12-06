@@ -1,8 +1,6 @@
-module;
-
-#include <cstdint>
-
 export module Shared.Core.Physics.Constants;
+
+import std;
 
 export namespace Soldank::PhysicsConstants
 {

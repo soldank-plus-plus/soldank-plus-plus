@@ -1,11 +1,6 @@
 #include <gtest/gtest.h>
-#include <chrono>
-#include <cstdint>
-#include <span>
-#include <string>
-#include <utility>
-#include <vector>
 
+import std;
 import Server.Chat.ChatService;
 import Shared.Networking.ChatProtocol;
 

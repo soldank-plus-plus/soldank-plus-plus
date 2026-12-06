@@ -1,9 +1,6 @@
-module;
-
-#include <cstdint>
-#include <string>
-
 export module Application.ServerState;
+
+import std;
 
 export namespace Soldank
 {

@@ -1,16 +1,10 @@
 #include <gtest/gtest.h>
 
-#include <vector>
-#include <algorithm>
 #include <cassert>
-#include <filesystem>
-#include <fstream>
-#include <span>
-#include <sstream>
-#include <string>
 
 #include "core/utility/Expected.hpp"
 
+import std;
 import Tests.Shared.Core.Physics.SoldierMovementSimulation;
 import Testing.Framework.Shared.MapBuilder;
 

@@ -1,9 +1,6 @@
-module;
-
-#include <cstdint>
-#include <variant>
-
 export module Shared.Core.Simulation.SimulationEvents;
+
+import std;
 
 import Extern.Glm;
 

@@ -1,13 +1,10 @@
 module;
 
-#include <string>
 #include <cassert>
-#include <cstdint>
-#include <string_view>
-#include <span>
-#include <memory>
 
 export module Networking.Connection;
+
+import std;
 
 import Networking.IConnection;
 import Shared.Networking.ClientHello;

@@ -1,12 +1,9 @@
 module;
 #include "imgui.h"
-#include <algorithm>
-#include <array>
-#include <chrono>
-#include <cstddef>
-#include <string>
 
 export module Chat.Panel;
+
+import std;
 import Chat.Model;
 import Chat.Transcript;
 import Chat.Formatting;

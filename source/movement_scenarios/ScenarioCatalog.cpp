@@ -1,8 +1,6 @@
-module;
-#include <array>
-#include <stdexcept>
-#include <vector>
 export module MovementScenarios.Catalog;
+
+import std;
 export import MovementScenarios.Definition;
 namespace Soldank::MovementScenarios
 {

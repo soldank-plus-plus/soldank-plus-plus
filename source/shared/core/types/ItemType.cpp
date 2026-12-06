@@ -1,8 +1,6 @@
-module;
-
-#include <cstdint>
-
 export module Shared.Core.Types.ItemType;
+
+import std;
 
 export namespace Soldank
 {

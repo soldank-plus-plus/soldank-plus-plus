@@ -1,23 +1,10 @@
 module;
 
-#include <algorithm>
-#include <array>
-#include <cmath>
-#include <cstddef>
-#include <cstring>
-#include <filesystem>
-#include <memory>
-#include <optional>
-#include <span>
-#include <stdexcept>
-#include <sstream>
-#include <string>
-#include <utility>
-#include <vector>
-
 #include <spdlog/spdlog.h>
 
 module Shared.Core.Map.Map;
+
+import std;
 
 import Extern.Glm;
 

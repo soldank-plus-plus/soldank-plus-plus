@@ -1,9 +1,6 @@
 #include <gtest/gtest.h>
-#include <cstddef>
-#include <span>
-#include <string>
-#include <vector>
 
+import std;
 import Shared.Networking.ChatProtocol;
 import Shared.Networking.ClientHello;
 

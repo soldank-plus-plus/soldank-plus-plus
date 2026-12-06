@@ -2,14 +2,9 @@ module;
 
 #include <GLFW/glfw3.h>
 
-#include <cstdint>
-#include <memory>
-#include <optional>
-#include <string>
-#include <utility>
-#include <vector>
-
 export module Application;
+
+import std;
 
 import Extern.Glm;
 
@@ -171,7 +166,7 @@ Application::Application(const std::vector<const char*>& cli_parameters)
 #endif
     const ParsedLaunchParameters parsed_launch_parameters = launch_parameters->Parse();
     if (!parsed_launch_parameters.is_parsing_successful) {
-        exit(1);
+        std::exit(1);
     }
 
     application_mode_ = parsed_launch_parameters.application_mode;

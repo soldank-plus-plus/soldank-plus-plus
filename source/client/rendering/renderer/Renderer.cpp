@@ -3,13 +3,11 @@ module;
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
 
-#include <memory>
-#include <vector>
-#include <optional>
-#include <array>
 #include <cstdio>
 
 export module Renderer;
+
+import std;
 
 export namespace Soldank::Renderer
 {
@@ -190,7 +188,7 @@ void DrawElements(GLenum mode,
     if (indices_offset) {
         unsigned int offset = *indices_offset;
         // NOLINTNEXTLINE(performance-no-int-to-ptr,cppcoreguidelines-pro-type-cstyle-cast)
-        glDrawElements(mode, count, type, (const GLvoid*)(uintptr_t)(offset));
+        glDrawElements(mode, count, type, (const GLvoid*)(std::uintptr_t)(offset));
     } else {
         glDrawElements(mode, count, type, nullptr);
     }

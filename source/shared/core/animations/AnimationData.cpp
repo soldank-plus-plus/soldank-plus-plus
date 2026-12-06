@@ -2,15 +2,9 @@ module;
 
 #include "spdlog/spdlog.h"
 
-#include <algorithm>
-#include <ranges>
-#include <string_view>
-#include <array>
-#include <vector>
-#include <string>
-#include <memory>
-
 export module Shared.Core.Animations:AnimationData;
+
+import std;
 
 import Extern.Glm;
 

@@ -1,9 +1,6 @@
-module;
-
-#include <array>
-#include <cstdint>
-
 export module Shared.Core.Map.Polygons.PolygonTraits;
+
+import std;
 
 import Shared.Core.Map.PMSEnums;
 

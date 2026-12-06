@@ -1,8 +1,6 @@
-module;
-
-#include <memory>
-
 export module Networking.EventHandlers.PingCheckNetworkEventHandler;
+
+import std;
 
 import Networking.IGameServer;
 

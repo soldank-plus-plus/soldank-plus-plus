@@ -2,6 +2,7 @@
 
 #include <gtest/gtest.h>
 
+import std;
 import Shared.Core.Math.Calc;
 
 TEST(CalcTests, TestDistance)

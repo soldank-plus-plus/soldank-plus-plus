@@ -2,21 +2,11 @@ module;
 
 #include "rendering/data/sprites/SpriteTypes.hpp"
 
-#include <memory>
-#include <utility>
-#include <variant>
-#include <vector>
-#include <optional>
-#include <algorithm>
-#include <string>
-#include <filesystem>
-#include <optional>
-#include <variant>
-#include <unordered_map>
-
 #include "core/utility/Expected.hpp"
 
 export module SpritesManager;
+
+import std;
 
 import Extern.Glm;
 

@@ -1,9 +1,6 @@
-module;
-
-#include <cstdint>
-#include <cstddef>
-
 export module Shared.Core.Physics.Bullets.BulletImpactResolver;
+
+import std;
 
 import Extern.Glm;
 

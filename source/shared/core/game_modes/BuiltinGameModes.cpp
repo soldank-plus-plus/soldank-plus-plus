@@ -1,12 +1,6 @@
-module;
-
-#include <functional>
-#include <map>
-#include <stdexcept>
-#include <string>
-#include <utility>
-
 export module Shared.Core.GameModes.BuiltinGameModes;
+
+import std;
 
 export import Shared.Core.GameModes.GameModeBuilder;
 export import Shared.Core.GameModes.Rules;

@@ -1,9 +1,6 @@
-module;
-#include <memory>
-#include <cstdint>
-#include <unordered_map>
-
 export module Networking.EventHandlers.EmoteRequestNetworkEventHandler;
+
+import std;
 import Networking.IGameServer;
 import Runtime.ServerCommandQueues;
 import Shared.Core.Simulation.SimulationCommands;

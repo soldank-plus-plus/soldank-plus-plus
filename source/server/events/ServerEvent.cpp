@@ -1,10 +1,6 @@
-module;
-
-#include <cstdint>
-#include <string>
-#include <variant>
-
 export module Events.ServerEvent;
+
+import std;
 
 export namespace Soldank
 {

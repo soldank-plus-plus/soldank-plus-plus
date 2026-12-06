@@ -2,17 +2,9 @@ module;
 
 #include <GLFW/glfw3.h>
 
-#include <algorithm>
-#include <cstdint>
-#include <memory>
-#include <string>
-#include <utility>
-#include <functional>
-#include <filesystem>
-#include <optional>
-#include <vector>
-
 export module MapEditor;
+
+import std;
 
 import Extern.Glm;
 

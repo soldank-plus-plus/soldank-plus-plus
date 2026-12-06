@@ -4,6 +4,8 @@ module;
 
 export module Extern.Spdlog;
 
+import std;
+
 export namespace Spdlog
 {
 namespace level

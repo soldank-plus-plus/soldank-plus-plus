@@ -1,12 +1,6 @@
-module;
-
-#include <functional>
-#include <memory>
-#include <utility>
-#include <type_traits>
-#include <vector>
-
 export module MapEditor.EditorToolController;
+
+import std;
 
 import Tool;
 import MapEditorAction;

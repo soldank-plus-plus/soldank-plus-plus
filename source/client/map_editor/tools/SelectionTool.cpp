@@ -1,12 +1,6 @@
-module;
-
-#include <algorithm>
-#include <cstdint>
-#include <memory>
-#include <optional>
-#include <vector>
-
 export module SelectionTool;
+
+import std;
 
 import Extern.Glm;
 

@@ -5,18 +5,11 @@ module;
 
 #include <stb_image.h>
 
-#include <cstddef>
-#include <span>
-#include <fstream>
-#include <limits>
-#include <utility>
-#include <vector>
-#include <memory>
-#include <array>
-
 #include "core/utility/Expected.hpp"
 
 export module Texture;
+
+import std;
 
 export namespace Soldank::Texture
 {
@@ -88,7 +81,7 @@ std::expected<TextureData, LoadError> Load(const char* texture_path)
     unsigned char* data = stbi_load(
       texture_path, &texture_width, &texture_height, &texture_nr_channels, STBI_rgb_alpha);
     if (data != nullptr) {
-        std::span pixels{ data, static_cast<size_t>(texture_height * texture_width * 4) };
+        std::span pixels{ data, static_cast<std::size_t>(texture_height * texture_width * 4) };
 
         // Changing fully green pixels to be transparent
         for (int y = 0; y < texture_height; y++) {
@@ -192,11 +185,11 @@ std::expected<std::shared_ptr<TextureGIFData>, LoadError> LoadGIF(const char* te
     std::shared_ptr<TextureGIFData> texture_gif_data =
       std::make_shared<TextureGIFData>(texture_width, texture_height);
 
-    std::span delays = std::span{ delays_data, static_cast<size_t>(frame_count) };
+    std::span delays = std::span{ delays_data, static_cast<std::size_t>(frame_count) };
 
     int frame_size = texture_height * texture_width * 4;
     int data_size = frame_size * frame_count;
-    std::span all_pixels{ data, static_cast<size_t>(data_size) };
+    std::span all_pixels{ data, static_cast<std::size_t>(data_size) };
     for (int frame_id = 0; frame_id < frame_count; ++frame_id) {
         int offset = (texture_height * texture_width * 4) * frame_id;
         std::span pixels = all_pixels.subspan(offset, frame_size);

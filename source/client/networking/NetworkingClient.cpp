@@ -1,12 +1,6 @@
-module;
-
-#include <string>
-#include <memory>
-#include <functional>
-#include <utility>
-#include <cstdint>
-
 export module Networking.NetworkingClient;
+
+import std;
 
 import Networking.INetworkingClient;
 import Networking.IConnection;

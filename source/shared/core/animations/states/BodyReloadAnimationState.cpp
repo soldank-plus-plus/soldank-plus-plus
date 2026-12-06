@@ -1,11 +1,6 @@
-module;
-
-#include <memory>
-#include <optional>
-#include <vector>
-#include <cstdint>
-
 export module Shared.Core.Animations.States:BodyReloadAnimationState;
+
+import std;
 
 import Shared.Core.Animations;
 import Shared.Core.Entities.Weapon;

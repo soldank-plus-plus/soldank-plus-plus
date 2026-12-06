@@ -1,9 +1,6 @@
-module;
-
-#include <string>
-#include <utility>
-
 export module AddSceneryMapEditorAction;
+
+import std;
 
 import MapEditorAction;
 import ClientState;

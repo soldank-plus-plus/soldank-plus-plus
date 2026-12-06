@@ -1,8 +1,6 @@
-module;
-
-#include <cstdint>
-
 export module Shared.Core.Config.Config;
+
+import std;
 
 export namespace Soldank::Config
 {

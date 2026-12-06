@@ -1,7 +1,6 @@
 #include <gtest/gtest.h>
-#include <array>
-#include <cstdint>
 
+import std;
 import Shared.Core.Map.PMSEnums;
 import Shared.Core.Map.PMSConstants;
 import Shared.Core.Map.Polygons.PolygonTraits;

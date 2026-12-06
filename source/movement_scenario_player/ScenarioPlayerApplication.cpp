@@ -2,13 +2,9 @@ module;
 #include <imgui.h>
 #include <imgui_impl_glfw.h>
 #include <imgui_impl_opengl3.h>
-#include <chrono>
-#include <algorithm>
-#include <iostream>
-#include <memory>
-#include <stdexcept>
-#include <string>
 export module MovementScenarios.Player;
+
+import std;
 import MovementScenarios.Export;
 import MovementScenarios.Catalog;
 import Application.Window;

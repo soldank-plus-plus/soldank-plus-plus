@@ -1,16 +1,6 @@
-module;
-
-#include <string>
-#include <optional>
-#include <span>
-#include <bitset>
-#include <array>
-#include <cstddef>
-#include <cstdint>
-#include <utility>
-#include <vector>
-
 export module MapEditorState;
+
+import std;
 
 import Extern.Glm;
 

@@ -1,10 +1,6 @@
-module;
-
-#include <cstdint>
-#include <memory>
-#include <array>
-
 export module Shared.Core.Entities.Item;
+
+import std;
 
 import Shared.Core.Types.ItemType;
 import Shared.Core.Physics.Particles;

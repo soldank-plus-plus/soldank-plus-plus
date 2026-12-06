@@ -4,13 +4,9 @@ module;
 
 #include <glad/glad.h>
 
-#include <filesystem>
-#include <utility>
-#include <vector>
-#include <optional>
-#include <string>
-
 export module SingleImageRenderer;
+
+import std;
 
 import Extern.Glm;
 

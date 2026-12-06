@@ -1,13 +1,6 @@
-module;
-
-#include <cstdint>
-#include <vector>
-#include <cmath>
-#include <memory>
-#include <stdexcept>
-#include <algorithm>
-
 export module Shared.Core.Physics.SoldierPhysics;
+
+import std;
 
 import Extern.Glm;
 

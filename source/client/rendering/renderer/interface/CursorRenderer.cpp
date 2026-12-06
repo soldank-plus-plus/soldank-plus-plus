@@ -4,10 +4,9 @@ module;
 
 #include <glad/glad.h>
 
-#include <filesystem>
-#include <vector>
-
 export module CursorRenderer;
+
+import std;
 
 import Extern.Glm;
 

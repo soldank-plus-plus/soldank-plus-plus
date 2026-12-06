@@ -1,14 +1,12 @@
-module;
-
-#include <cstdint>
-
 export module Shared.Core.Utility.SerialNumber;
+
+import std;
 
 export namespace Soldank
 {
 bool IsSerialNumberNewer(std::uint32_t candidate, std::uint32_t reference)
 {
-    constexpr std::uint32_t HALF_RANGE = UINT32_MAX / 2U + 1U;
+    constexpr std::uint32_t HALF_RANGE = std::numeric_limits<std::uint32_t>::max() / 2U + 1U;
     const std::uint32_t forward_distance = candidate - reference;
     return forward_distance != 0 && forward_distance < HALF_RANGE;
 }

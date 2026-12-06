@@ -2,13 +2,10 @@ module;
 
 #include "rendering/shaders/ShaderSources.hpp"
 #include <glad/glad.h>
-#include <algorithm>
-#include <cstdint>
-#include <limits>
-#include <optional>
-#include <vector>
 
 export module MinimapRenderer;
+
+import std;
 
 import Extern.Glm;
 import Renderer;

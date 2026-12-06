@@ -1,9 +1,6 @@
-module;
-#include <array>
-#include <cstdint>
-#include <string_view>
-
 export module Chat.Palette;
+
+import std;
 import Shared.Networking.ChatProtocol;
 
 export namespace Soldank

@@ -1,9 +1,10 @@
 module;
 
 #include <cmath>
-#include <vector>
 
 export module Shared.Core.Physics.SoldierSkeletonPhysics;
+
+import std;
 
 import Extern.Glm;
 

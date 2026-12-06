@@ -2,8 +2,7 @@
 
 #include <gtest/gtest.h>
 
-#include <string>
-
+import std;
 import ImGuiThemes;
 
 TEST(ImGuiThemeTest, ReapplyingThemePreservesBuiltFontAtlas)

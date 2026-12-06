@@ -1,10 +1,6 @@
-module;
-#include <cmath>
-#include <filesystem>
-#include <memory>
-#include <stdexcept>
-#include <vector>
 export module MovementScenarios.Runner;
+
+import std;
 export import MovementScenarios.Definition;
 import Shared.Core.World;
 import Shared.Core.Map.Map;

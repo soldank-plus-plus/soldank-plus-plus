@@ -1,9 +1,6 @@
-module;
-
-#include <cstdint>
-#include <string>
-
 export module Runtime.ServerRuntimeServices;
+
+import std;
 
 import Shared.Networking.NetworkMessage;
 

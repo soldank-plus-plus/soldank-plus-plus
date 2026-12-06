@@ -2,12 +2,10 @@ module;
 
 #include "rendering/shaders/ShaderSources.hpp"
 #include <glad/glad.h>
-#include <algorithm>
-#include <array>
-#include <string>
-#include <vector>
 
 export module HudSpriteRenderer;
+
+import std;
 
 import Extern.Glm;
 import Texture;

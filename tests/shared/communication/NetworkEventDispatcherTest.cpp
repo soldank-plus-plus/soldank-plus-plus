@@ -1,9 +1,6 @@
 #include <gtest/gtest.h>
 
-#include <memory>
-#include <string>
-#include <vector>
-
+import std;
 import Shared.Networking.NetworkEventDispatcher;
 import Shared.Networking.NetworkMessage;
 import Shared.Networking.NetworkEvent;

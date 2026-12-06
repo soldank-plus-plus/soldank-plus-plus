@@ -1,8 +1,6 @@
-module;
-
-#include <span>
-
 export module Application.Input.InputSnapshot;
+
+import std;
 
 import Extern.Glm;
 

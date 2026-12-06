@@ -1,6 +1,4 @@
-#include <exception>
-#include <iostream>
-#include <string>
+import std;
 import MovementScenarios.Player;
 int main(int argc, char** argv)
 {

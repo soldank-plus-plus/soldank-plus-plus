@@ -1,8 +1,6 @@
-module;
-
-#include <memory>
-
 export module Networking.ServerNetworkHost;
+
+import std;
 
 import Networking.IGameServer;
 import Runtime.ServerRuntimeServices;

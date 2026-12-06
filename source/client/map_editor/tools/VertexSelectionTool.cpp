@@ -1,11 +1,6 @@
-module;
-
-#include <algorithm>
-#include <array>
-#include <bitset>
-#include <optional>
-
 export module VertexSelectionTool;
+
+import std;
 
 import Extern.Glm;
 

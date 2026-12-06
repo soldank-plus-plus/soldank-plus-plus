@@ -2,12 +2,7 @@
 
 #include <gtest/gtest.h>
 
-#include <bitset>
-#include <memory>
-#include <string>
-#include <utility>
-#include <vector>
-
+import std;
 import AddObjectsMapEditorAction;
 import AddPolygonMapEditorAction;
 import AddSceneryMapEditorAction;

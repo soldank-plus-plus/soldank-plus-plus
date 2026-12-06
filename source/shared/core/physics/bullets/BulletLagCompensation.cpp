@@ -1,8 +1,6 @@
-module;
-
-#include <algorithm>
-
 export module Shared.Core.Physics.Bullets.BulletLagCompensation;
+
+import std;
 
 import Extern.Glm;
 import Shared.Core.Entities.Bullet;

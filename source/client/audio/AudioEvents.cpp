@@ -1,9 +1,6 @@
-module;
-
-#include <cstdint>
-#include <string_view>
-
 export module Audio.AudioEvents;
+
+import std;
 
 import Shared.Core.Utility.Observable;
 

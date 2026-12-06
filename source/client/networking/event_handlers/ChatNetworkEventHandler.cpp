@@ -1,9 +1,6 @@
-module;
-#include <memory>
-#include <optional>
-#include <utility>
-
 export module Networking.ChatNetworkEventHandler;
+
+import std;
 import Chat.Model;
 import ClientState;
 import Shared.Networking.NetworkEventDispatcher;

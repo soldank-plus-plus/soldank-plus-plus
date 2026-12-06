@@ -1,8 +1,6 @@
-module;
-
-#include <cstdint>
-
 export module Shared.Networking.DeliveryMode;
+
+import std;
 
 export namespace Soldank
 {

@@ -1,10 +1,6 @@
-module;
-
-#include <functional>
-#include <memory>
-#include <utility>
-
 export module SpawnpointTool;
+
+import std;
 
 import Extern.Glm;
 

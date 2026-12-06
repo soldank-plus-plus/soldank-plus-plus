@@ -1,14 +1,6 @@
-module;
-
-#include <memory>
-#include <functional>
-#include <optional>
-#include <string>
-#include <utility>
-#include <vector>
-#include <utility>
-
 export module Extern.Httplib;
+
+import std;
 
 export namespace Httplib
 {

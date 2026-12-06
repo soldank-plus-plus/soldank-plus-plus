@@ -1,13 +1,7 @@
-#include <cstdint>
 #include "core/math/Glm.hpp"
 #include <gtest/gtest.h>
 
-#include <memory>
-#include <optional>
-#include <stdexcept>
-#include <utility>
-#include <vector>
-
+import std;
 import Shared.Core.World;
 import Shared.Core.Animations;
 import Shared.Core.State.StateManager;

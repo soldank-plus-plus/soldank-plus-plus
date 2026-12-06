@@ -1,7 +1,3 @@
-module;
-
-#include <cstdint>
-
 export module Shared.Core.WorldEvents;
 
 import Shared.Core.Utility.Observable;

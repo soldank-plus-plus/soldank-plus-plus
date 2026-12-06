@@ -1,10 +1,6 @@
-module;
-
-#include <filesystem>
-#include <memory>
-#include <utility>
-
 export module Shared.Core.Map.MapDocument;
+
+import std;
 
 import Shared.Core.Data.IFileReader;
 import Shared.Core.Data.FileReader;

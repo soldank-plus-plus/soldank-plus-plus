@@ -2,12 +2,9 @@ module;
 
 #include "rendering/data/sprites/SpriteTypes.hpp"
 
-#include <string>
-#include <vector>
-#include <optional>
-#include <variant>
-
 export module SoldierPartData;
+
+import std;
 
 import Extern.Glm;
 

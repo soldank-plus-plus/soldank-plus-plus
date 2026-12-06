@@ -1,9 +1,6 @@
-module;
-
-#include <chrono>
-#include <memory>
-
 export module Networking.PingCheckNetworkEventHandler;
+
+import std;
 
 import ClientState;
 

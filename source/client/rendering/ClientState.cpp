@@ -1,13 +1,6 @@
-module;
-
-#include <optional>
-#include <list>
-#include <chrono>
-#include <cstdint>
-#include <utility>
-#include <vector>
-
 export module ClientState;
+
+import std;
 
 import Extern.Glm;
 

@@ -1,10 +1,6 @@
-module;
-
-#include <cstdint>
-#include <array>
-#include <optional>
-
 export module Shared.Networking.ProtocolConversions;
+
+import std;
 
 import Extern.Glm;
 

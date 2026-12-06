@@ -1,17 +1,6 @@
-module;
-
-#include <algorithm>
-#include <cstdint>
-#include <limits>
-#include <cmath>
-#include <cstddef>
-#include <memory>
-#include <optional>
-#include <stdexcept>
-#include <string>
-#include <utility>
-
 export module Shared.Core.GameModes.GameModeBuilder;
+
+import std;
 
 export import Shared.Core.GameModes.GameModeDefinition;
 

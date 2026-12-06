@@ -1,8 +1,6 @@
 #include <gtest/gtest.h>
-#include <cstdint>
-#include <memory>
-#include <vector>
 
+import std;
 import Extern.Glm;
 import Shared.Core.World;
 import Shared.Core.GameModes.BuiltinGameModes;

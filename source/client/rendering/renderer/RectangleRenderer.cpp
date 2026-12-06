@@ -4,12 +4,9 @@ module;
 
 #include <glad/glad.h>
 
-#include <filesystem>
-#include <cmath>
-#include <vector>
-#include <optional>
-
 export module RectangleRenderer;
+
+import std;
 
 import Extern.Glm;
 

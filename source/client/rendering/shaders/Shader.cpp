@@ -2,14 +2,9 @@ module;
 
 #include <glad/glad.h>
 
-#include <array>
-#include <string>
-#include <string_view>
-#include <fstream>
-#include <sstream>
-#include <iostream>
-
 export module Shader;
+
+import std;
 
 import Extern.Glm;
 import Extern.Spdlog;

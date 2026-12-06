@@ -2,12 +2,9 @@ module;
 
 #include <GLFW/glfw3.h>
 
-#include <optional>
-#include <span>
-#include <utility>
-#include <vector>
-
 export module MapEditor.EditorShortcutController;
+
+import std;
 
 import MapEditorState;
 import Application.Input.Shortcut;

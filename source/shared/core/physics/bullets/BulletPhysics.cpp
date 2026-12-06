@@ -1,12 +1,6 @@
-module;
-
-#include <algorithm>
-#include <array>
-#include <cmath>
-#include <initializer_list>
-#include <optional>
-
 export module Shared.Core.Physics.BulletPhysics;
+
+import std;
 
 import Extern.Glm;
 

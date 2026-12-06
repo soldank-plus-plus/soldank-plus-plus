@@ -1,10 +1,6 @@
-module;
-
-#include <chrono>
-#include <functional>
-#include <thread>
-
 export module Shared.Core.Loop.NativeFixedTimestepLoop;
+
+import std;
 
 import Shared.Core.Loop.FixedTimestepRunner;
 

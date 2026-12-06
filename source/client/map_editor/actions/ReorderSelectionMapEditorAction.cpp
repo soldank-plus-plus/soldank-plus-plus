@@ -1,12 +1,6 @@
-module;
-
-#include <algorithm>
-#include <bitset>
-#include <cstddef>
-#include <utility>
-#include <vector>
-
 export module ReorderSelectionMapEditorAction;
+
+import std;
 
 import MapEditorAction;
 import ClientState;

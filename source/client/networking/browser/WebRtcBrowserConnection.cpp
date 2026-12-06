@@ -1,14 +1,6 @@
-module;
-
-#include <algorithm>
-#include <array>
-#include <cstddef>
-#include <cstdint>
-#include <memory>
-#include <span>
-#include <string>
-
 export module Networking.Browser.WebRtcBrowserConnection;
+
+import std;
 
 import Networking.IConnection;
 import Shared.Networking.ClientHello;

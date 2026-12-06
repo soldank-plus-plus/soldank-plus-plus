@@ -4,12 +4,9 @@ module;
 
 #include <gtest/gtest.h>
 
-#include <cstdint>
-#include <map>
-#include <memory>
-#include <vector>
-
 export module Tests.Shared.Core.Physics.SoldierMovementSimulation;
+
+import std;
 
 import Shared.Core.Physics.SoldierPhysics;
 import Shared.Core.State.StateManager;

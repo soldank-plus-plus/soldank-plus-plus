@@ -1,8 +1,6 @@
-module;
-
-#include <memory>
-
 export module Networking.INetworkingClient;
+
+import std;
 
 import Shared.Networking.NetworkEventDispatcher;
 import Shared.Networking.NetworkMessage;

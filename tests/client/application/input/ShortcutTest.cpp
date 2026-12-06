@@ -1,8 +1,7 @@
 #include <GLFW/glfw3.h>
 #include <gtest/gtest.h>
 
-#include <cstddef>
-
+import std;
 import Application.Input.Shortcut;
 
 namespace

@@ -1,10 +1,6 @@
-module;
-
-#include <cstdint>
-#include <string>
-#include <memory>
-
 export module Networking.SoldierInfoNetworkEventHandler;
+
+import std;
 
 import ClientState;
 

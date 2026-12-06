@@ -1,19 +1,10 @@
 module;
 
-#include <algorithm>
-#include <array>
-#include <cmath>
-#include <cstdint>
-#include <exception>
-#include <filesystem>
-#include <fstream>
 #include <GLFW/glfw3.h>
-#include <ranges>
-#include <span>
-#include <utility>
-#include <vector>
 
 export module MapEditor.Config;
+
+import std;
 
 import Extern.Glm;
 import Extern.Spdlog;

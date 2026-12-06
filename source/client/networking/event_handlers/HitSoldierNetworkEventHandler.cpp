@@ -1,9 +1,6 @@
-module;
-
-#include <cstdint>
-#include <memory>
-
 export module Networking.HitSoldierNetworkEventHandler;
+
+import std;
 
 import Shared.Core.IWorld;
 import Shared.Core.Entities.Soldier;

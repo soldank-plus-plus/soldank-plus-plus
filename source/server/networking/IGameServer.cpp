@@ -1,9 +1,6 @@
-module;
-#include <span>
-#include <vector>
-#include <string_view>
-
 export module Networking.IGameServer;
+
+import std;
 
 import Shared.Networking.NetworkMessage;
 export import Server.Chat.ChatService;

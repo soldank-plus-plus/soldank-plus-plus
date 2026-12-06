@@ -1,9 +1,6 @@
-module;
-
-#include <string>
-#include <cstdint>
-
 export module Shared.Core.Entities.WeaponParameters;
+
+import std;
 
 import Shared.Core.Types.WeaponType;
 import Shared.Core.Types.BulletType;

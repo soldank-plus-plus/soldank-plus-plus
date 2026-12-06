@@ -1,19 +1,6 @@
-module;
-
-#include <array>
-#include <cstdint>
-#include <cmath>
-#include <filesystem>
-#include <memory>
-#include <limits>
-#include <optional>
-#include <span>
-#include <stdexcept>
-#include <string>
-#include <utility>
-#include <vector>
-
 export module Shared.Core.Map.Map;
+
+import std;
 
 import Extern.Glm;
 

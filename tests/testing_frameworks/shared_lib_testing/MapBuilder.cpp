@@ -2,9 +2,9 @@ module;
 
 #include "core/math/Glm.hpp"
 
-#include <memory>
-
 export module Testing.Framework.Shared.MapBuilder;
+
+import std;
 
 import Shared.Core.Map.Map;
 import Shared.Core.Map.PMSEnums;

@@ -4,14 +4,9 @@ module;
 
 #include <glad/glad.h>
 
-#include <algorithm>
-#include <vector>
-#include <memory>
-#include <chrono>
-#include <filesystem>
-#include <utility>
-
 export module SceneriesRenderer;
+
+import std;
 
 import Extern.Glm;
 

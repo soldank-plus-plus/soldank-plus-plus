@@ -1,14 +1,6 @@
-module;
-
-#include <algorithm>
-#include <array>
-#include <cstdint>
-#include <limits>
-#include <optional>
-#include <vector>
-#include <cmath>
-
 export module Shared.Core.Physics.Bullets.BulletDamage;
+
+import std;
 
 import Extern.Glm;
 import Shared.Core.Entities.Bullet;

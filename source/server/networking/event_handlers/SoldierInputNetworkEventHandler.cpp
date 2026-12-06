@@ -1,9 +1,6 @@
-module;
-
-#include <cstdint>
-#include <memory>
-
 export module Networking.EventHandlers.SoldierInputNetworkEventHandler;
+
+import std;
 
 import Networking.IGameServer;
 

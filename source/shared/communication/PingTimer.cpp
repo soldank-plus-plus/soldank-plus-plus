@@ -1,11 +1,6 @@
-module;
-
-#include <algorithm>
-#include <chrono>
-#include <cstdint>
-#include <optional>
-
 export module Shared.Networking.PingTimer;
+
+import std;
 
 export namespace Soldank
 {

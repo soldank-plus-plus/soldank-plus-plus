@@ -1,10 +1,6 @@
-module;
-
-#include <list>
-#include <memory>
-#include <functional>
-
 export module Shared.Core.Utility.Observable;
+
+import std;
 
 export namespace Soldank
 {

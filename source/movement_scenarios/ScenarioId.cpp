@@ -1,10 +1,7 @@
-module;
-#include <array>
-#include <stdexcept>
-#include <string>
-#include <string_view>
-#include <vector>
 export module MovementScenarios.Id;
+
+import std;
+
 export namespace Soldank::MovementScenarios
 {
 enum class ScenarioId

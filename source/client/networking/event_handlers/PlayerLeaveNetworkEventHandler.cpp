@@ -1,10 +1,6 @@
-module;
-
-#include <chrono>
-#include <cstdint>
-#include <memory>
-
 export module Networking.PlayerLeaveNetworkEventHandler;
+
+import std;
 
 import Shared.Core.IWorld;
 

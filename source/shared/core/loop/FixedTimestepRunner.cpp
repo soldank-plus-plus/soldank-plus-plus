@@ -1,10 +1,6 @@
-module;
-
-#include <algorithm>
-#include <chrono>
-#include <functional>
-
 export module Shared.Core.Loop.FixedTimestepRunner;
+
+import std;
 
 export namespace Soldank
 {

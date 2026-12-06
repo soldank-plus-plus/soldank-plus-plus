@@ -1,9 +1,6 @@
-module;
-
-#include <utility>
-#include <vector>
-
 export module ColorObjectsMapEditorAction;
+
+import std;
 
 import MapEditorAction;
 import ClientState;

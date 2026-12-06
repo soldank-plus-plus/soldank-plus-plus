@@ -1,10 +1,6 @@
-module;
-
-#include <functional>
-#include <utility>
-#include <vector>
-
 export module TransformPolygonsMapEditorAction;
+
+import std;
 
 import MapEditorAction;
 import ClientState;

@@ -4,11 +4,9 @@ module;
 
 #include <glad/glad.h>
 
-#include <cmath>
-#include <optional>
-#include <vector>
-
 export module LineRenderer;
+
+import std;
 
 import Extern.Glm;
 

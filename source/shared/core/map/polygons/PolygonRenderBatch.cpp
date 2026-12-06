@@ -1,9 +1,6 @@
-module;
-
-#include <vector>
-#include <span>
-
 export module Shared.Core.Map.Polygons.PolygonRenderBatch;
+
+import std;
 
 import Shared.Core.Map.PMSStructs;
 import Shared.Core.Map.Polygons.PolygonTraits;

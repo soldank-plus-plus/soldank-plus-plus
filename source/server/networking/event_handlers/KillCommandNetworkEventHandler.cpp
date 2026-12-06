@@ -1,8 +1,6 @@
-module;
-
-#include <memory>
-
 export module Networking.EventHandlers.KillCommandNetworkEventHandler;
+
+import std;
 
 import Networking.IGameServer;
 import Runtime.ServerCommandQueues;

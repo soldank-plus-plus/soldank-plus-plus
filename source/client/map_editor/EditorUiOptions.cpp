@@ -1,13 +1,6 @@
-module;
-
-#include <algorithm>
-#include <array>
-#include <cmath>
-#include <span>
-#include <string_view>
-#include <utility>
-
 export module MapEditor.EditorUiOptions;
+
+import std;
 
 import MapEditorState;
 

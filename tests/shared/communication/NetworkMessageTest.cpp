@@ -1,12 +1,6 @@
 #include <gtest/gtest.h>
 
-#include <cstddef>
-#include <cstdint>
-#include <array>
-#include <optional>
-#include <string>
-#include <utility>
-
+import std;
 import Shared.Networking.NetworkMessage;
 import Shared.Networking.NetworkEventDispatcher;
 import Shared.Networking.NetworkEvent;

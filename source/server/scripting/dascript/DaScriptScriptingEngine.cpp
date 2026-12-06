@@ -1,10 +1,6 @@
-module;
-
-#include <cstdint>
-#include <memory>
-#include <cstring>
-
 export module Scripting.DaScript;
+
+import std;
 
 import Scripting.ScriptingEngine;
 
@@ -27,7 +23,7 @@ public:
         // make file access, introduce string as if it was a file
         auto f_access = DaScript::make_smart<DaScript::FsFileAccess>();
         auto file_info = std::make_unique<DaScript::TextFileInfo>(
-          TUTORIAL_TEXT, uint32_t(strlen(TUTORIAL_TEXT)), false);
+          TUTORIAL_TEXT, static_cast<std::uint32_t>(std::strlen(TUTORIAL_TEXT)), false);
         f_access->setFileInfo("dummy.das", std::move(file_info));
         // compile script
         DaScript::TextPrinter tout;

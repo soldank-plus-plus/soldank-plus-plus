@@ -4,12 +4,9 @@ module;
 
 #include <glad/glad.h>
 
-#include <array>
-#include <bitset>
-#include <optional>
-#include <vector>
-
 export module PolygonVertexOutlinesRenderer;
+
+import std;
 
 import Extern.Glm;
 

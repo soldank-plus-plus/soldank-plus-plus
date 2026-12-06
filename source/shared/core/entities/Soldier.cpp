@@ -2,17 +2,9 @@ module;
 
 #include "spdlog/spdlog.h"
 
-#include <utility>
-#include <cstdint>
-#include <vector>
-#include <memory>
-#include <array>
-#include <deque>
-#include <optional>
-#include <algorithm>
-#include <cmath>
-
 export module Shared.Core.Entities.Soldier;
+
+import std;
 
 import Extern.Glm;
 

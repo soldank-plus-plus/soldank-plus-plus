@@ -1,13 +1,10 @@
 module;
 
-#include <utility>
-#include <span>
 #include <cassert>
-#include <unordered_map>
-#include <string>
-#include <memory>
 
 export module Networking.PollGroups.EntryPollGroup;
+
+import std;
 
 export import Networking.PollGroups.PollGroupBase;
 import Networking.Types.Connection;

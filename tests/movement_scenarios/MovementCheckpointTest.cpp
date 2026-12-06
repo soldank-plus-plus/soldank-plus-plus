@@ -1,6 +1,6 @@
 #include <gtest/gtest.h>
-#include <array>
-#include <span>
+
+import std;
 import MovementScenarios.Catalog;
 import MovementScenarios.Runner;
 import Shared.Core.Animations;

@@ -1,16 +1,6 @@
-module;
-
-#include <functional>
-#include <memory>
-#include <optional>
-#include <string>
-#include <vector>
-#include <cstdint>
-#include <bit>
-#include <utility>
-#include <initializer_list>
-
 export module Shared.Core.GameModes.GameModeDefinition;
+
+import std;
 
 export import Shared.Core.GameModes.RuleContracts;
 

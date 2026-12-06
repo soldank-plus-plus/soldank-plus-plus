@@ -1,13 +1,6 @@
-module;
-
-#include <array>
-#include <cmath>
-#include <cstdint>
-#include <memory>
-#include <optional>
-#include <utility>
-
 export module Networking.ItemStateNetworkEventHandler;
+
+import std;
 
 import Shared.Core.IWorld;
 import Shared.Core.Map.Polygons.PolygonBackgroundState;

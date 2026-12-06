@@ -1,10 +1,6 @@
-module;
-
-#include <memory>
-#include <cmath>
-#include <utility>
-
 export module Networking.PolygonEffectNetworkEventHandler;
+
+import std;
 
 import Shared.Core.IWorld;
 import Shared.Core.Physics.Polygons.PolygonContact;

@@ -1,11 +1,6 @@
-module;
-#include <array>
-#include <cstdint>
-#include <functional>
-#include <memory>
-#include <string_view>
-
 export module Gameplay.EmotePresentation;
+
+import std;
 import Audio.AudioEvents;
 import Gameplay.WeaponSoundEventRouter;
 import Shared.Core.Entities.Soldier;

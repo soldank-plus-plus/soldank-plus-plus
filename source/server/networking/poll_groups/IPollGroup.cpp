@@ -1,9 +1,6 @@
-module;
-
-#include <optional>
-#include <string>
-
 export module Networking.PollGroups.IPollGroup;
+
+import std;
 
 import Networking.Types.Connection;
 import Networking.Transport.TransportTypes;

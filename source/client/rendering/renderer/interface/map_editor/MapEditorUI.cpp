@@ -5,15 +5,10 @@ module;
 #include "imgui.h"
 #include "imgui_impl_glfw.h"
 #include "imgui_impl_opengl3.h"
-#include <algorithm>
-#include <array>
-#include <filesystem>
-#include <memory>
-#include <ranges>
-#include <string>
-#include <string_view>
 
 export module MapEditorUI;
+
+import std;
 
 import Extern.Glm;
 
@@ -979,8 +974,9 @@ void RenderMapSettingsTextureAndBackground(const StateManager& game_state_manage
             ImGui::EndCombo();
         }
 
-        ImGui::Image((ImTextureID)(intptr_t)client_state.map_editor_state.polygon_texture_opengl_id,
-                     { ImGui::GetContentRegionAvail().x, ImGui::GetContentRegionAvail().x });
+        ImGui::Image(
+          (ImTextureID)(std::intptr_t)client_state.map_editor_state.polygon_texture_opengl_id,
+          { ImGui::GetContentRegionAvail().x, ImGui::GetContentRegionAvail().x });
 
         ImGui::EndTable();
     }

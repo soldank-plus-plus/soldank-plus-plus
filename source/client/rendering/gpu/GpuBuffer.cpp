@@ -2,10 +2,9 @@ module;
 
 #include <glad/glad.h>
 
-#include <utility>
-#include <vector>
-
 export module Rendering.Gpu.GpuBuffer;
+
+import std;
 
 export namespace Soldank
 {

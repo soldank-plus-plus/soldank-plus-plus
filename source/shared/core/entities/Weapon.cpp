@@ -1,11 +1,6 @@
-module;
-
-#include <algorithm>
-#include <cstdint>
-#include <optional>
-#include <initializer_list>
-
 export module Shared.Core.Entities.Weapon;
+
+import std;
 
 import Shared.Core.Types.WeaponType;
 import Shared.Core.Entities.WeaponParameters;

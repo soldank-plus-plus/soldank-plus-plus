@@ -2,13 +2,9 @@ module;
 
 #include <glad/glad.h>
 
-#include <array>
-#include <string>
-#include <algorithm>
-#include <vector>
-#include <memory>
-
 export module Scene;
+
+import std;
 
 import Extern.Glm;
 

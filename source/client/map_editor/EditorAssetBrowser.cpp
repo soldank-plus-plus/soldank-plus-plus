@@ -1,11 +1,6 @@
-module;
-
-#include <algorithm>
-#include <filesystem>
-#include <string>
-#include <vector>
-
 export module MapEditor.EditorAssetBrowser;
+
+import std;
 
 import MapEditor.EditorUiOptions;
 

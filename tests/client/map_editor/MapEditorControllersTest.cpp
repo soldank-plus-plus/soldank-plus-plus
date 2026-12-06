@@ -3,16 +3,7 @@
 #include <GLFW/glfw3.h>
 #include <gtest/gtest.h>
 
-#include <array>
-#include <bitset>
-#include <filesystem>
-#include <fstream>
-#include <memory>
-#include <span>
-#include <string>
-#include <variant>
-#include <vector>
-
+import std;
 import ClientState;
 import Application.Input.Shortcut;
 import MapEditor;

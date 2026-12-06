@@ -1,12 +1,6 @@
-module;
-#include <algorithm>
-#include <cstddef>
-#include <cstdint>
-#include <string>
-#include <string_view>
-#include <vector>
-
 export module Chat.Formatting;
+
+import std;
 
 export namespace Soldank
 {

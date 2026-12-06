@@ -1,10 +1,6 @@
-module;
-
-#include <string>
-#include <utility>
-#include <vector>
-
 export module AddObjectsMapEditorAction;
+
+import std;
 
 import MapEditorAction;
 import ClientState;

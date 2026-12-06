@@ -1,17 +1,12 @@
 module;
 
-#include <cstdlib>
-#include <cstdint>
-#include <memory>
-#include <string>
-#include <string_view>
-#include <utility>
-
 #if defined(SOLDANK_WEBASM_CLIENT_TRANSPORT)
 #include <emscripten/emscripten.h>
 #endif
 
 export module Application.Platform.WebAssemblyStartupAdapter;
+
+import std;
 
 import Application.LaunchParameters;
 

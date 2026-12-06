@@ -1,12 +1,6 @@
-module;
-
-#include <memory>
-#include <vector>
-#include <optional>
-#include <cstdint>
-#include <utility>
-
 export module Application;
+
+import std;
 
 import Application.ServerBootstrap;
 import Application.ServerConfig;

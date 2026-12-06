@@ -3,13 +3,10 @@ module;
 #include "imgui.h"
 #include "imgui_impl_glfw.h"
 #include "imgui_impl_opengl3.h"
-#include <array>
-#include <cstdint>
-#include <string>
-#include <utility>
-#include <vector>
 
 export module DebugUI;
+
+import std;
 
 import Extern.Glm;
 

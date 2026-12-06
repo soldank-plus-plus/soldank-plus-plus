@@ -3,14 +3,9 @@ module;
 #include "spdlog/spdlog.h"
 #include <SimpleIni.h>
 
-#include <string>
-#include <unordered_map>
-#include <stdexcept>
-#include <cstdint>
-#include <bit>
-#include <array>
-
 export module Shared.Core.Entities.WeaponParametersFactory;
+
+import std;
 
 import Shared.Core.Data.IFileReader;
 import Shared.Core.Data.FileReader;
@@ -31,7 +26,7 @@ const std::uint16_t FLAMER_TIMEOUT = 32;
 const std::uint16_t MELEE_TIMEOUT = 1;
 
 // TODO: Move to Bullet classes
-BulletType ConvertToBulletStyleEnum(uint8_t bullet_type_id)
+BulletType ConvertToBulletStyleEnum(std::uint8_t bullet_type_id)
 {
     switch (bullet_type_id) {
         case 1:
@@ -89,7 +84,7 @@ WeaponParameters LoadFromINI(const CSimpleIniA& ini_config, WeaponType weapon_ty
     weapon_parameters.reload_time = ini_config.GetLongValue(ini_name.c_str(), "ReloadTime");
     weapon_parameters.speed = (float)ini_config.GetDoubleValue(ini_name.c_str(), "Speed");
     weapon_parameters.start_up_time = ini_config.GetLongValue(ini_name.c_str(), "StartUpTime");
-    weapon_parameters.bink = (int16_t)ini_config.GetLongValue(ini_name.c_str(), "Bink");
+    weapon_parameters.bink = (std::int16_t)ini_config.GetLongValue(ini_name.c_str(), "Bink");
     weapon_parameters.movement_acc =
       (float)ini_config.GetDoubleValue(ini_name.c_str(), "MovementAcc");
     weapon_parameters.bullet_spread =

@@ -1,11 +1,6 @@
-module;
-
-#include <cstdint>
-#include <memory>
-#include <functional>
-#include <optional>
-
 export module Shared.Core.IWorld;
+
+import std;
 
 import Extern.Glm;
 

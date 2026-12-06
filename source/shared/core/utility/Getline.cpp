@@ -1,10 +1,6 @@
-module;
-
-#include <string>
-#include <fstream>
-#include <cstdlib>
-
 export module Shared.Core.Utility.Getline;
+
+import std;
 
 export namespace Soldank
 {
@@ -32,7 +28,7 @@ std::istream& GetlineSafe(std::istream& is, std::string& t)
                     sb->sbumpc();
                 }
                 return is;
-            case EOF:
+            case std::istream::traits_type::eof():
                 // Also handle the case when the last line has no line ending
                 if (t.empty()) {
                     is.setstate(std::ios::eofbit);

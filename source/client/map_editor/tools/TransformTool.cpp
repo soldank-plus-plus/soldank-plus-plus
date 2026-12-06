@@ -1,17 +1,6 @@
-module;
-
-#include <algorithm>
-#include <array>
-#include <bitset>
-#include <cstdint>
-#include <functional>
-#include <limits>
-#include <memory>
-#include <optional>
-#include <utility>
-#include <vector>
-
 export module TransformTool;
+
+import std;
 
 import Extern.Glm;
 

@@ -1,8 +1,6 @@
 #include <gtest/gtest.h>
-#include <memory>
-#include <vector>
-#include <stdexcept>
 
+import std;
 import Extern.Glm;
 import Shared.Core.World;
 import Shared.Core.Entities.Soldier;

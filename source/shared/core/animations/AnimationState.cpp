@@ -1,12 +1,6 @@
-module;
-
-#include <utility>
-#include <algorithm>
-#include <vector>
-#include <memory>
-#include <optional>
-
 export module Shared.Core.Animations:AnimationState;
+
+import std;
 
 import Extern.Glm;
 

@@ -1,10 +1,6 @@
-module;
-
-#include <functional>
-#include <span>
-#include <vector>
-
 export module Runtime.ServerSimulationEventRouter;
+
+import std;
 
 import Shared.Core.Simulation.SimulationEventSink;
 import Shared.Core.Simulation.SimulationEvents;

@@ -1,11 +1,10 @@
 module;
 
-#include <string>
-#include <ios>
-
 #include "core/utility/Expected.hpp"
 
 export module Shared.Core.Data.IFileReader;
+
+import std;
 
 export namespace Soldank
 {

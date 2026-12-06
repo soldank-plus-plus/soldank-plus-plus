@@ -1,8 +1,6 @@
-module;
-
-#include <memory>
-
 export module Application.Input.PlayerInput;
+
+import std;
 
 import ClientState;
 

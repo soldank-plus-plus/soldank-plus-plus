@@ -2,12 +2,9 @@ module;
 
 #include <GLFW/glfw3.h>
 
-#include <algorithm>
-#include <array>
-#include <cstddef>
-#include <vector>
-
 export module Application.Input.PlatformInput;
+
+import std;
 
 import Extern.Glm;
 

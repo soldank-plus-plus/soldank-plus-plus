@@ -1,8 +1,6 @@
-module;
-
-#include <string>
-
 export module MapEditorScene;
+
+import std;
 
 import Extern.Glm;
 

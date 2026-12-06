@@ -1,9 +1,6 @@
-module;
-
-#include <cmath>
-#include <stdexcept>
-
 export module Shared.Core.Map.Polygons.PolygonValidation;
+
+import std;
 
 import Shared.Core.Map.PMSStructs;
 import Shared.Core.Map.Polygons.PolygonTraits;

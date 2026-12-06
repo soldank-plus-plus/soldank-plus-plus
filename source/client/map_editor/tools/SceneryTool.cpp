@@ -1,9 +1,6 @@
-module;
-
-#include <functional>
-#include <memory>
-
 export module SceneryTool;
+
+import std;
 
 import Extern.Glm;
 

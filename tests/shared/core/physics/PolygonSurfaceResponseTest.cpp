@@ -1,6 +1,6 @@
 #include <gtest/gtest.h>
-#include <cmath>
 
+import std;
 import Extern.Glm;
 import Shared.Core.Animations;
 import Shared.Core.Map.Polygons.PolygonTraits;

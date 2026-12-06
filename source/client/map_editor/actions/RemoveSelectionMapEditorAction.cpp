@@ -1,10 +1,6 @@
-module;
-
-#include <string>
-#include <utility>
-#include <vector>
-
 export module RemoveSelectionMapEditorAction;
+
+import std;
 
 import MapEditorAction;
 import ClientState;

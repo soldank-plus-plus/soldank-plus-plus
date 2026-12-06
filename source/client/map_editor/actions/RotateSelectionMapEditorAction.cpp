@@ -1,12 +1,6 @@
-module;
-
-#include <array>
-#include <cmath>
-#include <bitset>
-#include <utility>
-#include <vector>
-
 export module RotateSelectionMapEditorAction;
+
+import std;
 
 import Extern.Glm;
 

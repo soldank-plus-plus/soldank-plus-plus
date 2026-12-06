@@ -1,8 +1,6 @@
-module;
-
-#include <string>
-
 export module MapEditor.EditorDocument;
+
+import std;
 
 import ClientState;
 import MapEditor.EditorDocumentTabs;

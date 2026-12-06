@@ -1,13 +1,6 @@
-module;
-
-#include <memory>
-#include <deque>
-#include <algorithm>
-#include <functional>
-#include <string_view>
-#include <utility>
-
 export module Gameplay.PolygonPresentationEventRouter;
+
+import std;
 
 import Audio.AudioEvents;
 import ClientState;

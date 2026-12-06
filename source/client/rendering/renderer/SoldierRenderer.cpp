@@ -5,17 +5,11 @@ module;
 
 #include <glad/glad.h>
 
-#include <algorithm>
-#include <array>
-#include <filesystem>
 #include <cmath>
-#include <numbers>
-#include <utility>
-#include <vector>
-#include <optional>
-#include <variant>
 
 export module SoldierRenderer;
+
+import std;
 
 import Extern.Glm;
 

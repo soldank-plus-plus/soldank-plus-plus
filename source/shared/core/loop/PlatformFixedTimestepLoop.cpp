@@ -4,9 +4,9 @@ module;
 #include <emscripten.h>
 #endif
 
-#include <functional>
-
 export module Shared.Core.Loop.PlatformFixedTimestepLoop;
+
+import std;
 
 import Shared.Core.Loop.FixedTimestepRunner;
 import Shared.Core.Loop.NativeFixedTimestepLoop;

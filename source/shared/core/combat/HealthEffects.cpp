@@ -1,9 +1,6 @@
-module;
-
-#include <algorithm>
-#include <cmath>
-
 export module Shared.Core.Combat.HealthEffects;
+
+import std;
 
 import Shared.Core.Entities.Soldier;
 import Shared.Core.Entities.Weapon;

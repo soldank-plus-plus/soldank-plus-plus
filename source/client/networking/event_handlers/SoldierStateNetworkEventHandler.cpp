@@ -1,15 +1,6 @@
-module;
-
-#include <algorithm>
-#include <array>
-#include <cstdint>
-#include <list>
-#include <memory>
-#include <optional>
-#include <vector>
-#include <cmath>
-
 export module Networking.SoldierStateNetworkEventHandler;
+
+import std;
 
 import Extern.Glm;
 import Extern.Spdlog;

@@ -1,12 +1,6 @@
-module;
-
-#include <filesystem>
-#include <fstream>
-#include <ios>
-#include <sstream>
-#include <string>
-
 export module Shared.Core.Data.FileWriter;
+
+import std;
 
 import Shared.Core.Data.IFileWriter;
 

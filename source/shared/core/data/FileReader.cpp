@@ -1,13 +1,10 @@
 module;
 
-#include <fstream>
-#include <ios>
-#include <sstream>
-#include <string>
-
 #include "core/utility/Expected.hpp"
 
 export module Shared.Core.Data.FileReader;
+
+import std;
 
 import Shared.Core.Data.IFileReader;
 

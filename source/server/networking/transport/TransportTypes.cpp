@@ -1,9 +1,6 @@
-module;
-
-#include <cstddef>
-#include <vector>
-
 export module Networking.Transport.TransportTypes;
+
+import std;
 
 export import Shared.Networking.DeliveryMode;
 

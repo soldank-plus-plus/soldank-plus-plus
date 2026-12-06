@@ -2,10 +2,7 @@
 
 #include <gtest/gtest.h>
 
-#include <cstdint>
-#include <limits>
-#include <variant>
-
+import std;
 import Shared.Core.Entities.Bullet;
 import Shared.Core.Simulation.SimulationCommandQueue;
 import Shared.Core.Simulation.SimulationCommands;

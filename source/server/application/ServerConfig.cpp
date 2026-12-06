@@ -1,10 +1,6 @@
-module;
-
-#include <cstdint>
-#include <string>
-#include <vector>
-
 export module Application.ServerConfig;
+
+import std;
 
 export namespace Soldank
 {

@@ -1,9 +1,6 @@
-module;
-#include <cstdint>
-#include <bit>
-#include <memory>
-
 export module Shared.Core.Animations.SoldierEmotes;
+
+import std;
 import Shared.Core.Animations;
 import Extern.Glm;
 import Shared.Core.Animations.States;

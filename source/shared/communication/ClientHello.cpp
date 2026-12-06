@@ -1,10 +1,6 @@
-module;
-
-#include <optional>
-#include <string>
-#include <string_view>
-
 export module Shared.Networking.ClientHello;
+
+import std;
 
 import Shared.Networking.ChatProtocol;
 

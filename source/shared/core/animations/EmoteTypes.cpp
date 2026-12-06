@@ -1,12 +1,6 @@
-module;
-#include <algorithm>
-#include <cstdint>
-#include <array>
-#include <optional>
-#include <string_view>
-#include <utility>
-
 export module Shared.Core.Animations.EmoteTypes;
+
+import std;
 import Shared.Core.Types.WeaponType;
 import Extern.Glm;
 

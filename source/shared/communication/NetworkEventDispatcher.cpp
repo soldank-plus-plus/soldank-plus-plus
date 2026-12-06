@@ -1,15 +1,10 @@
 module;
 
-#include <memory>
-#include <optional>
-#include <variant>
-#include <utility>
-#include <functional>
-#include <vector>
-
 #include "core/utility/Expected.hpp"
 
 export module Shared.Networking.NetworkEventDispatcher;
+
+import std;
 
 import Extern.Glm;
 

@@ -1,12 +1,6 @@
-module;
-
-#include <cstdint>
-#include <functional>
-#include <stdexcept>
-#include <algorithm>
-#include <cmath>
-
 export module Shared.Core.Physics.Polygons.PolygonContactEffects;
+
+import std;
 
 import Shared.Core.Physics.Polygons.PolygonContact;
 import Shared.Core.Map.Polygons.PolygonTraits;

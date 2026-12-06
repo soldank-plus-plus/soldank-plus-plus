@@ -2,24 +2,9 @@
 
 #include <gtest/gtest.h>
 
-#include <algorithm>
-#include <array>
-#include <cmath>
-#include <cstdint>
-#include <cstring>
-#include <filesystem>
-#include <ios>
-#include <memory>
-#include <set>
-#include <span>
-#include <stdexcept>
-#include <string>
-#include <tuple>
-#include <utility>
-#include <vector>
-
 #include "core/utility/Expected.hpp"
 
+import std;
 import Shared.Core.Data.IFileReader;
 import Shared.Core.Data.IFileWriter;
 import Shared.Core.Map.Map;

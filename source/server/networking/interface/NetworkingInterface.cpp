@@ -1,10 +1,6 @@
-module;
-
-#include <functional>
-#include <memory>
-#include <cstdint>
-
 export module Networking.Interface.NetworkingInterface;
+
+import std;
 
 import Networking.PollGroups.IPollGroup;
 

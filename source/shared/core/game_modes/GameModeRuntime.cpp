@@ -1,16 +1,6 @@
-module;
-
-#include <cstddef>
-#include <algorithm>
-#include <array>
-#include <cstdint>
-#include <limits>
-#include <memory>
-#include <optional>
-#include <utility>
-#include <vector>
-
 export module Shared.Core.GameModes.GameModeRuntime;
+
+import std;
 
 export import Shared.Core.GameModes.GameModeDefinition;
 import Shared.Core.Types.TeamType;

@@ -1,13 +1,6 @@
-module;
-
-#include <cstdint>
-#include <memory>
-#include <optional>
-#include <vector>
-
-#include <memory>
-
 export module Shared.Core.Animations.States:BodyThrowAnimationState;
+
+import std;
 
 import Shared.Core.Animations;
 import :CommonAnimationStateTransitions;

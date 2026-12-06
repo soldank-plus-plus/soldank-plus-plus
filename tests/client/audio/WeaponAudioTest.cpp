@@ -1,11 +1,6 @@
 #include <gtest/gtest.h>
 
-#include <algorithm>
-#include <cstdint>
-#include <memory>
-#include <string_view>
-#include <vector>
-
+import std;
 import Extern.Glm;
 import Audio.AudioEvents;
 import Audio.WeaponAudio;

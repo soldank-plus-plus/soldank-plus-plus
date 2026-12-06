@@ -1,9 +1,6 @@
 #include <gtest/gtest.h>
 
-#include <cstdint>
-#include <limits>
-#include <optional>
-
+import std;
 import Networking.InputApplicationTimeline;
 
 using namespace Soldank;

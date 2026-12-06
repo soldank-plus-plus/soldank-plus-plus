@@ -1,8 +1,6 @@
-module;
-
-#include <cstdint>
-
 export module Shared.Core.Map.Polygons.PolygonCollisionPolicy;
+
+import std;
 
 import Shared.Core.Map.PMSEnums;
 import Shared.Core.Map.Polygons.PolygonTraits;

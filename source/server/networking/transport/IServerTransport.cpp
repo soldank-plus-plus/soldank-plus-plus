@@ -1,12 +1,6 @@
-module;
-
-#include <cstdint>
-#include <functional>
-#include <span>
-#include <string>
-#include <vector>
-
 export module Networking.Transport.IServerTransport;
+
+import std;
 
 import Networking.Transport.TransportTypes;
 

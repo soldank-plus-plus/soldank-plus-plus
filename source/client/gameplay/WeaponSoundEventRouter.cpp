@@ -1,15 +1,6 @@
-module;
-
-#include <array>
-#include <algorithm>
-#include <cstdint>
-#include <deque>
-#include <functional>
-#include <memory>
-#include <string_view>
-#include <utility>
-
 export module Gameplay.WeaponSoundEventRouter;
+
+import std;
 
 import Audio.AudioEvents;
 import Shared.Core.Utility.SerialNumber;

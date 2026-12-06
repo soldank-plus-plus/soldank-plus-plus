@@ -5,9 +5,7 @@
 
 #include <gtest/gtest.h>
 
-#include <bitset>
-#include <string>
-
+import std;
 import ClientState;
 import DebugUI;
 import ImGuiThemes;

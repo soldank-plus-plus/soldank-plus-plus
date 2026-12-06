@@ -1,18 +1,9 @@
 module;
 #include "imgui.h"
-#include <algorithm>
-#include <array>
-#include <cfloat>
-#include <cmath>
-#include <cstddef>
-#include <cstdint>
-#include <limits>
-#include <filesystem>
-#include <string>
-#include <string_view>
-#include <vector>
 
 export module Chat.Transcript;
+
+import std;
 import Chat.Model;
 import Chat.Formatting;
 import Chat.Palette;
@@ -234,7 +225,8 @@ private:
         for (std::size_t offset = 0; offset < text.size();) {
             const auto end = NextChatCluster(text, offset);
             const std::string cluster(text.substr(offset, end - offset));
-            const auto size = font->CalcTextSizeA(font_size_, FLT_MAX, 0.0F, cluster.c_str());
+            const auto size = font->CalcTextSizeA(
+              font_size_, std::numeric_limits<float>::max(), 0.0F, cluster.c_str());
             if (position.x > 0.0F && position.x + size.x > width_) {
                 position = { 0.0F, position.y + line_height_ };
             }

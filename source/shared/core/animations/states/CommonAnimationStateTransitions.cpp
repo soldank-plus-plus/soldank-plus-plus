@@ -1,9 +1,6 @@
-module;
-
-#include <optional>
-#include <memory>
-
 export module Shared.Core.Animations.States:CommonAnimationStateTransitions;
+
+import std;
 
 import Shared.Core.Animations;
 

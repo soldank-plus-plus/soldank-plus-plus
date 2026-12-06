@@ -1,9 +1,6 @@
-module;
-
-#include <utility>
-#include <vector>
-
 export module MoveSelectionMapEditorAction;
+
+import std;
 
 import Extern.Glm;
 

@@ -2,15 +2,7 @@
 
 #include <gtest/gtest.h>
 
-#include <array>
-#include <cstdint>
-#include <expected>
-#include <ios>
-#include <memory>
-#include <string>
-#include <utility>
-#include <vector>
-
+import std;
 import Shared.Core.Animations;
 import Shared.Core.World;
 import Shared.CoreEventHandler;

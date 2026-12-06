@@ -1,12 +1,6 @@
-module;
-
-#include <cstdint>
-#include <span>
-#include <variant>
-#include <algorithm>
-#include <optional>
-
 export module Replication.ReplicationService;
+
+import std;
 
 import Runtime.ServerRuntimeServices;
 import Sessions.PlayerSessionManager;

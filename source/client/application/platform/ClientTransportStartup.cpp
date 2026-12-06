@@ -1,12 +1,10 @@
 module;
 
-#include <chrono>
 #include <cstdio>
-#include <cstdlib>
-#include <span>
-#include <thread>
 
 export module Application.Platform.ClientTransportStartup;
+
+import std;
 
 #if !defined(SOLDANK_WEBASM_CLIENT_TRANSPORT)
 import Extern.GameNetworkingSockets;
@@ -55,7 +53,7 @@ private:
         Spdlog::info("{} {}", static_cast<double>(time) * 1e-6, message);
         fflush(stdout);
         if (output_type == GNS::ESteamNetworkingSocketsDebugOutputType_Enum::Bug) {
-            exit(1);
+            std::exit(1);
         }
     }
 

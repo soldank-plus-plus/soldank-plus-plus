@@ -1,17 +1,6 @@
-module;
-
-#include <algorithm>
-#include <chrono>
-#include <cstdint>
-#include <functional>
-#include <span>
-#include <string>
-#include <string_view>
-#include <unordered_map>
-#include <utility>
-#include <vector>
-
 export module Server.Chat.ChatService;
+
+import std;
 
 export import Shared.Networking.ChatProtocol;
 

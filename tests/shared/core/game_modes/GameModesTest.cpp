@@ -1,14 +1,6 @@
-#include <optional>
-#include <cstddef>
 #include <gtest/gtest.h>
 
-#include <array>
-#include <cstdint>
-#include <limits>
-#include <memory>
-#include <stdexcept>
-#include <vector>
-
+import std;
 import Shared.Core.GameModes.BuiltinGameModes;
 import Shared.Core.GameModes.GameModeRuntime;
 import Shared.Core.Types.TeamType;

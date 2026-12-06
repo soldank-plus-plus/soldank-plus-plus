@@ -10,10 +10,9 @@ module;
 
 #include <GLFW/glfw3.h>
 
-#include <string>
-#include <functional>
-
 export module Application.Window;
+
+import std;
 
 import Chat.Transcript;
 import ImGuiThemes;

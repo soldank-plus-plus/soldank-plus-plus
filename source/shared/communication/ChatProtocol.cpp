@@ -1,14 +1,6 @@
-module;
-
-#include <cstddef>
-#include <cstdint>
-#include <optional>
-#include <span>
-#include <string>
-#include <string_view>
-#include <vector>
-
 export module Shared.Networking.ChatProtocol;
+
+import std;
 
 export import Shared.Networking.NetworkMessage;
 export import Shared.Networking.NetworkEvent;

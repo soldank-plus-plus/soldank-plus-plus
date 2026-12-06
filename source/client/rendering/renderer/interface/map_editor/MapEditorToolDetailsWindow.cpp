@@ -3,11 +3,10 @@ module;
 #include "imgui.h"
 #include "imgui_impl_glfw.h"
 #include "imgui_impl_opengl3.h"
-#include <array>
-#include <numbers>
-#include <string>
 
 export module MapEditorToolDetailsWindow;
+
+import std;
 
 import Extern.Glm;
 

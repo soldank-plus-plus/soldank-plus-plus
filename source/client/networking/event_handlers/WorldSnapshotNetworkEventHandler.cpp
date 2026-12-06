@@ -1,10 +1,6 @@
-module;
-
-#include <bitset>
-#include <memory>
-#include <optional>
-
 export module Networking.WorldSnapshotNetworkEventHandler;
+
+import std;
 
 import ClientState;
 import Networking.ItemStateNetworkEventHandler;

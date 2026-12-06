@@ -1,24 +1,10 @@
 module;
 
-#include <cstdint>
-#include <condition_variable>
-#include <chrono>
-#include <deque>
-#include <memory>
-#include <mutex>
-#include <optional>
-#include <span>
-#include <sstream>
-#include <string>
-#include <thread>
-#include <unordered_map>
-#include <utility>
-#include <variant>
-#include <vector>
-
 #include <rtc/rtc.hpp>
 
 export module Networking.Transport.WebRtcServerTransport;
+
+import std;
 
 import Networking.Transport.IServerTransport;
 import Networking.Transport.TransportTypes;

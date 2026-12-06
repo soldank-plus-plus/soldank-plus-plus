@@ -1,12 +1,6 @@
-module;
-
-#include <cstddef>
-#include <algorithm>
-#include <cstdint>
-#include <string>
-#include <string_view>
-
 export module Shared.Networking.GameModeProtocol;
+
+import std;
 
 import Shared.Networking.NetworkPackets;
 import Shared.Core.GameModes.GameModeRuntime;

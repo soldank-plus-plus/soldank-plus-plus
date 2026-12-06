@@ -1,19 +1,10 @@
 module;
 
-#include <span>
-#include <vector>
-#include <string>
-#include <tuple>
-#include <optional>
-#include <string_view>
-#include <type_traits>
-#include <utility>
-#include <cstring>
-#include <cstdint>
-
 #include "core/utility/Expected.hpp"
 
 export module Shared.Networking.NetworkMessage;
+
+import std;
 
 import Shared.Networking.NetworkEvent;
 

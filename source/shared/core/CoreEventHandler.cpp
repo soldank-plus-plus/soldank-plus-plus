@@ -2,11 +2,9 @@ module;
 
 #include "spdlog/spdlog.h"
 
-#include <cstdint>
-#include <utility>
-#include <vector>
-
 export module Shared.CoreEventHandler;
+
+import std;
 
 import Extern.Glm;
 

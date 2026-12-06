@@ -1,10 +1,6 @@
-module;
-
-#include <algorithm>
-#include <format>
-#include <string>
-
 export module GameHudRenderer;
+
+import std;
 
 import ClientState;
 import TextRenderer;

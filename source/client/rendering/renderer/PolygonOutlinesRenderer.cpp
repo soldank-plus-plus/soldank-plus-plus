@@ -4,11 +4,9 @@ module;
 
 #include <glad/glad.h>
 
-#include <array>
-#include <optional>
-#include <vector>
-
 export module PolygonOutlinesRenderer;
+
+import std;
 
 import Extern.Glm;
 

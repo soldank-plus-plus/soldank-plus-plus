@@ -1,11 +1,6 @@
-module;
-
-#include <functional>
-#include <memory>
-#include <utility>
-#include <vector>
-
 export module ColorTool;
+
+import std;
 
 import Extern.Glm;
 

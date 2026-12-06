@@ -1,8 +1,6 @@
-module;
-
-#include <span>
-
 export module Shared.Core.Simulation.SimulationEventSink;
+
+import std;
 
 import Shared.Core.Simulation.SimulationEvents;
 

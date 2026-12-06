@@ -1,14 +1,6 @@
-module;
-
-#include <array>
-#include <algorithm>
-#include <memory>
-#include <string>
-#include <string_view>
-#include <utility>
-#include <vector>
-
 export module Audio.WeaponAudio;
+
+import std;
 
 import Audio.AudioEvents;
 import Extern.Miniaudio;

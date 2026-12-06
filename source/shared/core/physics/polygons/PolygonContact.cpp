@@ -1,8 +1,6 @@
-module;
-
-#include <cstdint>
-
 export module Shared.Core.Physics.Polygons.PolygonContact;
+
+import std;
 
 import Extern.Glm;
 import Shared.Core.Map.PMSEnums;

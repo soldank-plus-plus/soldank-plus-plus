@@ -1,10 +1,6 @@
-module;
-
-#include <cstdint>
-#include <optional>
-#include <vector>
-
 export module Shared.Core.Physics.Bullets.BulletEvents;
+
+import std;
 
 import Extern.Glm;
 import Shared.Core.Entities.Bullet;

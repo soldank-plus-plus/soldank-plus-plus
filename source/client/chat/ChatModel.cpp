@@ -1,15 +1,6 @@
-module;
-#include <algorithm>
-#include <chrono>
-#include <cstddef>
-#include <cstdint>
-#include <deque>
-#include <functional>
-#include <optional>
-#include <string>
-#include <unordered_map>
-
 export module Chat.Model;
+
+import std;
 export import Shared.Networking.ChatProtocol;
 import Shared.Core.Animations.EmoteTypes;
 

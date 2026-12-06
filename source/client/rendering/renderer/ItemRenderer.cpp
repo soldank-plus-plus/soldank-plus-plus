@@ -5,13 +5,9 @@ module;
 
 #include <glad/glad.h>
 
-#include <numbers>
-#include <cmath>
-#include <map>
-#include <unordered_map>
-#include <vector>
-
 export module ItemRenderer;
+
+import std;
 
 import Extern.Glm;
 

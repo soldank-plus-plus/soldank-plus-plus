@@ -1,8 +1,6 @@
-module;
-
-#include <cmath>
-
 export module Shared.Core.Physics.Polygons.PolygonSurfaceResponse;
+
+import std;
 
 import Extern.Glm;
 import Shared.Core.Map.Polygons.PolygonTraits;

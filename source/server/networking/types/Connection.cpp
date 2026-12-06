@@ -1,8 +1,6 @@
-module;
-
-#include <string>
-
 export module Networking.Types.Connection;
+
+import std;
 
 import Networking.Transport.TransportTypes;
 

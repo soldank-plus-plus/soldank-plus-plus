@@ -2,12 +2,9 @@ module;
 
 #include <GLFW/glfw3.h>
 
-#include <cmath>
-#include <cstdint>
-#include <optional>
-#include <span>
-
 export module Application.Input.ApplicationInputController;
+
+import std;
 
 import Extern.Glm;
 

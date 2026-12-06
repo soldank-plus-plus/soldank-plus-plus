@@ -1,10 +1,10 @@
 module;
 
-#include <cstdlib>
 #include <cstdio>
-#include <span>
 
 export module Application.ServerBootstrap;
+
+import std;
 
 import Scripting.DaScript;
 
@@ -53,7 +53,7 @@ private:
         Spdlog::info("{} {}", static_cast<double>(time) * 1e-6, message);
         fflush(stdout);
         if (output_type == GNS::ESteamNetworkingSocketsDebugOutputType_Enum::Bug) {
-            exit(1);
+            std::exit(1);
         }
     }
 

@@ -1,13 +1,6 @@
-module;
-
-#include <array>
-#include <cstddef>
-#include <cstdint>
-#include <optional>
-#include <string>
-#include <vector>
-
 export module Shared.Core.GameModes.RuleContracts;
+
+import std;
 
 import Shared.Core.Types.TeamType;
 import Shared.Core.Types.ItemType;

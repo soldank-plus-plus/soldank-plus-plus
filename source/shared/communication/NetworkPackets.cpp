@@ -1,9 +1,6 @@
-module;
-
-#include <cstdint>
-#include <array>
-
 export module Shared.Networking.NetworkPackets;
+
+import std;
 
 import Shared.Core.GameModes.RuleContracts;
 import Shared.Core.Entities.Weapon;

@@ -5,15 +5,9 @@ module;
 
 #include <glad/glad.h>
 
-#include <map>
-#include <unordered_map>
-#include <numbers>
-#include <cmath>
-#include <vector>
-#include <array>
-#include <algorithm>
-
 export module BulletRenderer;
+
+import std;
 
 import Extern.Glm;
 

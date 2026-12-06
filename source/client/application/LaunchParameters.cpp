@@ -2,16 +2,9 @@ module;
 
 #include "application/config/Config.hpp"
 
-#include <charconv>
-#include <cstdint>
-#include <limits>
-#include <optional>
-#include <string>
-#include <string_view>
-#include <unordered_map>
-#include <utility>
-
 export module Application.LaunchParameters;
+
+import std;
 
 import Application.Window;
 

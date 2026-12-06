@@ -1,9 +1,6 @@
-module;
-
-#include <cstdint>
-#include <memory>
-
 export module Networking.SpawnSoldierNetworkEventHandler;
+
+import std;
 
 import Extern.Glm;
 

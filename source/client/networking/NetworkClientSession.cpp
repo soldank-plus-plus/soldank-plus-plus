@@ -1,11 +1,6 @@
-module;
-
-#include <algorithm>
-#include <cstdint>
-#include <memory>
-#include <optional>
-
 export module Networking.NetworkClientSession;
+
+import std;
 
 import Extern.Glm;
 

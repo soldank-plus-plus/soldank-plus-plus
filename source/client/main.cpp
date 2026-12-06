@@ -8,13 +8,13 @@
 #include <windows.h>
 #endif
 
-#include <exception>
-#include <optional>
 #ifdef __EMSCRIPTEN__
 #include <emscripten.h>
 #endif
 
 // #include "application/Application.hpp"
+
+import std;
 import Application;
 #ifndef __EMSCRIPTEN__
 import Application.ClientConfig;

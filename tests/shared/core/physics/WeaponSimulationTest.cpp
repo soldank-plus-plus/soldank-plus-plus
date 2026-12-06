@@ -1,10 +1,7 @@
 #include "core/math/Glm.hpp"
 #include <gtest/gtest.h>
 
-#include <cstdint>
-#include <memory>
-#include <vector>
-
+import std;
 import Shared.Core.World;
 import Shared.Core.Entities.Soldier;
 import Shared.Core.Entities.Item;

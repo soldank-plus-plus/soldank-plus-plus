@@ -1,13 +1,6 @@
-module;
-
-#include <array>
-#include <cstddef>
-#include <cstdint>
-#include <optional>
-#include <utility>
-#include <vector>
-
 export module Runtime.ServerCommandQueues;
+
+import std;
 
 import Shared.Core.Simulation.SimulationCommands;
 import Shared.Core.Config.Config;

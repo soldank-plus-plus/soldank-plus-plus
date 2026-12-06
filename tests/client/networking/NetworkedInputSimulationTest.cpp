@@ -1,16 +1,6 @@
 #include <gtest/gtest.h>
 
-#include <algorithm>
-#include <array>
-#include <cstdint>
-#include <limits>
-#include <list>
-#include <optional>
-#include <string>
-#include <string_view>
-#include <utility>
-#include <vector>
-
+import std;
 import Networking.InputApplicationTimeline;
 import Networking.ReconciliationTimeline;
 import Runtime.ServerCommandQueues;

@@ -1,10 +1,6 @@
-module;
-
-#include <algorithm>
-#include <cmath>
-#include <numbers>
-
 export module Gameplay.WeaponRecoil;
+
+import std;
 
 import Extern.Glm;
 import Shared.Core.Entities.Soldier;

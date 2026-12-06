@@ -1,11 +1,10 @@
 module;
 
 #include <cmath>
-#include <algorithm>
-#include <optional>
-#include <vector>
 
 export module Shared.Core.Math.Calc;
+
+import std;
 
 import Extern.Glm;
 

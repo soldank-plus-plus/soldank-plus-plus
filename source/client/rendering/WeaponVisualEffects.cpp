@@ -1,15 +1,6 @@
-module;
-
-#include <algorithm>
-#include <array>
-#include <cstdint>
-#include <cmath>
-#include <deque>
-#include <optional>
-#include <span>
-#include <vector>
-
 export module WeaponVisualEffects;
+
+import std;
 
 import Extern.Glm;
 import Shared.Core.Entities.Soldier;

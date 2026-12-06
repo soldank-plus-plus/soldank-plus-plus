@@ -8,6 +8,7 @@ if(NOT DEFINED CMAKE_TOOLCHAIN_FILE AND EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/vcpkg
 		CACHE STRING "Vcpkg toolchain file")
 endif()
 
+set(CMAKE_CXX_MODULE_STD ON)
 project (Soldank++)
 
 option(BUILD_MOVEMENT_SCENARIO_PLAYER "Build the visual movement scenario player" OFF)

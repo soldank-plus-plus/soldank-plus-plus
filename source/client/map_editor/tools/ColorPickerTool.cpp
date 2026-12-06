@@ -1,9 +1,6 @@
-module;
-
-#include <array>
-#include <cstdint>
-
 export module ColorPickerTool;
+
+import std;
 
 import Extern.Glm;
 

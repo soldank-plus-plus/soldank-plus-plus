@@ -1,11 +1,6 @@
 #include <gtest/gtest.h>
-#include <array>
-#include <algorithm>
-#include <cstddef>
-#include <memory>
-#include <span>
-#include <vector>
 
+import std;
 import Chat.Model;
 import ClientState;
 import Networking.ChatNetworkEventHandler;

@@ -1,11 +1,6 @@
-module;
-
-#include <cstdint>
-#include <memory>
-#include <optional>
-#include <vector>
-
 export module Shared.Core.Animations.States:LegsCrouchAnimationState;
+
+import std;
 
 import Shared.Core.Animations;
 import :CommonAnimationStateTransitions;
