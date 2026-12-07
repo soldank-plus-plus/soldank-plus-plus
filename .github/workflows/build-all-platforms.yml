@@ -1,0 +1,141 @@
+name: Build All Platforms
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows (MSVC)
+            runner: windows-2022
+            preset: msvc-ninja-release-all
+          - name: Browser (Emscripten)
+            runner: ubuntu-26.04
+            preset: emscripten-client-release
+          - name: Linux (Ubuntu 26.04)
+            runner: ubuntu-26.04
+            preset: clang-ninja-release-all
+    env:
+      BUILD_PRESET: ${{ matrix.preset }}
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Install Linux packages
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get -y install cmake clang clang-tools ninja-build mold xorg-dev libglu1-mesa-dev
+          printf 'CC=clang\nCXX=clang++\n' >> "$GITHUB_ENV"
+
+      - name: Set up Emscripten
+        if: matrix.preset == 'emscripten-client-release'
+        uses: mymindstorm/setup-emsdk@v14
+        with:
+          version: 3.1.74
+
+      - name: Add LLVM to PATH
+        if: runner.os == 'Windows'
+        run: |
+          $llvmBin = "${env:ProgramFiles}\LLVM\bin"
+          if (-not (Test-Path "$llvmBin\lld-link.exe")) {
+            choco install llvm -y --no-progress
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          Add-Content $env:GITHUB_PATH $llvmBin
+          & "$llvmBin\lld-link.exe" --version
+
+      - name: Set up MSVC
+        if: runner.os == 'Windows'
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Check out the vcpkg baseline
+        shell: bash
+        run: |
+          vcpkg_commit="$(jq -er '."builtin-baseline"' vcpkg.json)"
+          git clone https://github.com/microsoft/vcpkg
+          git -C vcpkg checkout "$vcpkg_commit"
+
+      - name: Bootstrap vcpkg on Linux
+        if: runner.os == 'Linux'
+        run: ./vcpkg/bootstrap-vcpkg.sh
+
+      - name: Bootstrap vcpkg on Windows
+        if: runner.os == 'Windows'
+        run: .\vcpkg\bootstrap-vcpkg.bat
+
+      - name: Configure
+        shell: bash
+        run: cmake --preset "$BUILD_PRESET"
+
+      - name: Build
+        shell: bash
+        run: cmake --build --preset "$BUILD_PRESET" --parallel 2
+
+      - name: Install software OpenGL on Windows
+        if: runner.os == 'Windows'
+        uses: f3d-app/install-mesa-windows-action@v1
+        with:
+          path: ${{ github.workspace }}/build/${{ matrix.preset }}/bin
+
+      - name: Smoke-test Windows client and server
+        if: runner.os == 'Windows'
+        run: python .github/scripts/smoke-native.py "build/$env:BUILD_PRESET" bin
+
+      - name: Smoke-test Linux client and server
+        if: matrix.preset == 'clang-ninja-release-all'
+        run: |
+          sudo apt-get -y install xvfb xauth libgl1-mesa-dri
+          xvfb-run -a python3 .github/scripts/smoke-native.py "build/$BUILD_PRESET" bin/Release
+
+      - name: Smoke-test browser client
+        if: matrix.preset == 'emscripten-client-release'
+        run: |
+          npm install --no-save --package-lock=false playwright@1.65.0
+          npx playwright install --with-deps chromium
+          node .github/scripts/smoke-browser.cjs "build/$BUILD_PRESET/bin/Release"
+
+  legacy-linux:
+    name: Legacy Linux (Ubuntu ${{ matrix.version }})
+    runs-on: ubuntu-26.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - version: '20.04'
+            target: ubuntu20
+          - version: '22.04'
+            target: ubuntu22
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Build in Docker
+        env:
+          LEGACY_TARGET: ${{ matrix.target }}
+        run: ./legacy-build.sh "$LEGACY_TARGET"
+
+      - name: Smoke-test legacy client and server in Docker
+        env:
+          LEGACY_TARGET: ${{ matrix.target }}
+        run: |
+          docker run --rm --volume "$GITHUB_WORKSPACE:/work:ro" --workdir /work \
+            "soldankpp-${LEGACY_TARGET}-build" bash -ec '
+              apt-get update
+              apt-get -y install --no-install-recommends xvfb xauth libgl1-mesa-dri
+              xvfb-run -a python3 .github/scripts/smoke-native.py build/clang-ninja-release bin/Release
+            '
