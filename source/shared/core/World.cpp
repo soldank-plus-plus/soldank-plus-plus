@@ -189,6 +189,7 @@ public:
 
             if (should_update_current_soldier && !soldier.IsSpectator() &&
                 mode_adapter_.CanSimulate(*state_manager_, soldier.id)) {
+                state_manager_->UpdateSpawnLoadout(soldier);
                 soldier.ApplyProjectilePushes(state_manager_->GetGameTick());
                 SoldierPhysics::Update(*state_manager_,
                                        soldier,
@@ -273,6 +274,7 @@ public:
 
         state_manager_->TransformSoldier(soldier_id, [&](Soldier& soldier) {
             soldier.RecordPosition(state_manager_->GetGameTick());
+            state_manager_->UpdateSpawnLoadout(soldier);
             soldier.ApplyProjectilePushes(state_manager_->GetGameTick());
             SoldierPhysics::Update(*state_manager_,
                                    soldier,
