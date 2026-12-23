@@ -83,6 +83,7 @@ protected:
             .polygon = -1
         };
         packet.weapon_generation = soldier.weapon_generation;
+        packet.can_change_loadout = soldier.can_change_loadout;
         packet.grenade_can_throw = soldier.grenade_can_throw;
         packet.hit_spray = soldier.hit_spray;
         packet.mounted_weapon = soldier.mounted_weapon;
