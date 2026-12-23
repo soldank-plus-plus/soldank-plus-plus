@@ -3,6 +3,7 @@ module;
 #include <GLFW/glfw3.h>
 
 #include <cmath>
+#include <cstddef>
 #include <cstdint>
 #include <optional>
 #include <span>
@@ -20,11 +21,13 @@ import ClientState;
 import Chat.Model;
 import Client.CommandConsole;
 import DebugUI;
+import Gameplay.WeaponMenu;
 import Gameplay.GameSession;
 import Runtime.ClientRuntime;
 
 import Shared.Core.IWorld;
 import Shared.Core.Types.TeamType;
+import Shared.Core.Types.WeaponType;
 import Shared.Core.GameModes.GameModeRuntime;
 
 export namespace Soldank
@@ -48,6 +51,13 @@ public:
     void ConfigureHandlers()
     {
         input_router_.SetMouseButtonHandler([this](int button, int action) {
+            if (client_state_.weapon_menu.IsVisible() && button == GLFW_MOUSE_BUTTON_LEFT &&
+                action == GLFW_PRESS) {
+                if (const auto segment = client_state_.weapon_menu.GetHighlightedSegment()) {
+                    SelectWeapon(*segment);
+                }
+                return;
+            }
             if (button == GLFW_MOUSE_BUTTON_LEFT && action == GLFW_PRESS) {
                 client_state_.event_left_mouse_button_clicked.Notify();
             }
@@ -95,6 +105,10 @@ public:
               }
           });
         input_router_.SetMouseScrollHandler([this](float wheel_delta) {
+            if (client_state_.weapon_menu.IsVisible()) {
+                client_state_.weapon_menu.Scroll(wheel_delta);
+                return;
+            }
             if (wheel_delta < 0.0F) {
                 client_state_.event_mouse_wheel_scrolled_down.Notify();
             } else if (wheel_delta > 0.0F) {
@@ -152,19 +166,26 @@ public:
                 break;
             }
         }
+        PointWeaponMenu();
         input_router_.Route(input_snapshot);
+        SyncWeaponMenuCursor();
     }
 
     void UpdateContext()
     {
         if (client_state_.client_soldier_id) {
             const auto& soldier = world_.GetSoldier(*client_state_.client_soldier_id);
+            client_state_.weapon_menu.ObserveSoldier(IsGameplayActive() && soldier.active &&
+                                                       !soldier.IsSpectator(),
+                                                     soldier.dead_meat,
+                                                     soldier.life_sequence);
             const auto* mode = world_.GetStateManager()->GetGameMode();
             client_state_.chat.local_team = soldier.team;
             client_state_.chat.team_available =
               soldier.IsSpectator() ||
               (mode != nullptr && mode->Settings().team_count > 0 && IsChatTeam(soldier.team));
         } else {
+            client_state_.weapon_menu.ObserveSoldier(false, false, 0);
             client_state_.chat.team_available = false;
         }
         const bool overlay_open = IsTextOverlayOpen();
@@ -190,6 +211,7 @@ public:
         }
         input_router_.SetActiveContext(client_runtime_.GetInputContext(is_ui_captured));
         input_router_.SetKeyboardCaptured(overlay_open || modal_open || DebugUI::GetWantTextInput());
+        SyncWeaponMenuCursor();
     }
 
     void UpdateWindowSize()
@@ -206,6 +228,22 @@ public:
 
     glm::vec2 GetMouseScreenPosition() const { return window_.GetCursorScreenPosition(); }
 
+    // The weapon menu borrows the cursor, so aiming continues from where it was.
+    glm::vec2 GetAimCursorPosition() const
+    {
+        const auto& input = window_.GetPlatformInput();
+        return saved_aim_cursor_.value_or(glm::vec2(input.GetX(), input.GetY()));
+    }
+
+    void SetAimCursorPosition(glm::vec2 position)
+    {
+        if (saved_aim_cursor_) {
+            saved_aim_cursor_ = glm::clamp(position, glm::vec2(0.0F), GetWindowSize());
+        } else {
+            window_.SetCursorScreenPosition(position);
+        }
+    }
+
     glm::vec2 GetMouseMapPosition() const
     {
         if (IsTextOverlayOpen()) {
@@ -213,9 +251,9 @@ public:
         }
         glm::vec2 window_size = window_.GetWindowSize();
         glm::vec2 mouse_map_position;
-        if (window_.GetCursorMode() == CursorMode::Locked) {
-            mouse_map_position = { window_.GetPlatformInput().GetX(),
-                                   window_size.y - window_.GetPlatformInput().GetY() };
+        if (window_.GetCursorMode() == CursorMode::Locked || saved_aim_cursor_) {
+            const auto aim_cursor = GetAimCursorPosition();
+            mouse_map_position = { aim_cursor.x, window_size.y - aim_cursor.y };
         } else {
             mouse_map_position = window_.GetCursorScreenPosition();
         }
@@ -236,6 +274,88 @@ public:
 private:
     bool IsTextOverlayOpen() const { return client_state_.chat.open || client_state_.console.open; }
 
+    glm::vec2 GetWindowSize() const { return window_.GetWindowSize(); }
+
+    WeaponType GetCurrentMenuChoice() const
+    {
+        return client_state_.GetWeaponChoice(client_state_.weapon_menu.GetCategory().slot);
+    }
+
+    void SelectWeapon(std::size_t segment)
+    {
+        auto& menu = client_state_.weapon_menu;
+        const auto previous_category = menu.GetCategoryIndex();
+        if (const auto selection = menu.Select(segment, GetCurrentMenuChoice())) {
+            client_state_.SetWeaponChoice(selection->slot, selection->weapon);
+        }
+        // Start the next category from the center, so a second click cannot select by accident.
+        if (menu.IsVisible() && menu.GetCategoryIndex() != previous_category) {
+            window_.SetCursorScreenPosition(MakeWeaponMenuLayout(GetWindowSize()).center);
+        }
+    }
+
+    void PointWeaponMenu()
+    {
+        const auto layout = MakeWeaponMenuLayout(GetWindowSize());
+        if (!saved_aim_cursor_ || IsUiCaptured() || layout.radius <= 0.0F) {
+            return;
+        }
+        const auto& input = window_.GetPlatformInput();
+        const glm::vec2 cursor(input.GetX(), input.GetY());
+        client_state_.weapon_menu.PointAt((cursor - layout.center) / layout.radius);
+    }
+
+    // Lends the cursor to the visible menu and gives it back afterwards. Movement keys stay live.
+    void SyncWeaponMenuCursor()
+    {
+        const bool visible = client_state_.weapon_menu.IsVisible();
+        if (visible == saved_aim_cursor_.has_value()) {
+            return;
+        }
+        if (!IsGameplayActive()) {
+            saved_aim_cursor_.reset();
+            return;
+        }
+        if (IsUiCaptured()) {
+            return;
+        }
+        if (visible) {
+            saved_aim_cursor_ = GetAimCursorPosition();
+            window_.SetCursorScreenPosition(MakeWeaponMenuLayout(GetWindowSize()).center);
+        } else {
+            window_.SetCursorScreenPosition(*saved_aim_cursor_);
+            saved_aim_cursor_.reset();
+            // The click that closed the menu must not fire the weapon.
+            window_.GetPlatformInput().SuppressHeldButton(GLFW_MOUSE_BUTTON_LEFT);
+        }
+        ResetMousePositions();
+    }
+
+    // Returns true when the weapon menu used the key.
+    bool HandleWeaponMenuKey(int key, int modifiers)
+    {
+        constexpr auto SYSTEM_MODIFIERS =
+          static_cast<unsigned int>(GLFW_MOD_ALT | GLFW_MOD_CONTROL | GLFW_MOD_SUPER);
+        if (!IsGameplayActive() || (static_cast<unsigned int>(modifiers) & SYSTEM_MODIFIERS) != 0) {
+            return false;
+        }
+        auto& menu = client_state_.weapon_menu;
+        if (key == GLFW_KEY_TAB) {
+            menu.Toggle();
+            return true;
+        }
+        if (!menu.IsVisible() || key < GLFW_KEY_0 || key > GLFW_KEY_9) {
+            return false;
+        }
+        for (std::size_t segment = 0; segment < menu.GetCategory().weapons.size(); ++segment) {
+            if (GetWeaponMenuKeyLabel(segment) == static_cast<char>('0' + key - GLFW_KEY_0)) {
+                SelectWeapon(segment);
+                break;
+            }
+        }
+        return true;
+    }
+
     void HandleKey(int key, int action, int modifiers)
     {
         if (IsTextOverlayOpen()) {
@@ -247,6 +367,9 @@ private:
                 }
                 UpdateContext();
             }
+            return;
+        }
+        if (action == GLFW_PRESS && HandleWeaponMenuKey(key, modifiers)) {
             return;
         }
         if (action == GLFW_PRESS) {
@@ -303,7 +426,7 @@ private:
         };
         soldier_screen_position.y = window_size.y - soldier_screen_position.y;
         soldier_screen_position.x += direction * KEYBOARD_CURSOR_DISTANCE;
-        window_.SetCursorScreenPosition(soldier_screen_position);
+        SetAimCursorPosition(soldier_screen_position);
     }
 
     Window& window_;
@@ -314,5 +437,6 @@ private:
     InputRouter input_router_;
     bool overlay_was_open_{};
     glm::vec2 saved_overlay_cursor_{};
+    std::optional<glm::vec2> saved_aim_cursor_;
 };
 } // namespace Soldank

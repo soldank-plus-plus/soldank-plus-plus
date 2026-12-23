@@ -13,6 +13,7 @@ import Extern.Glm;
 
 import Chat.Model;
 import Client.CommandConsole;
+import Gameplay.WeaponMenu;
 import Networking.IConnection;
 import Camera;
 import WeaponVisualEffects;
@@ -161,6 +162,18 @@ struct ClientState
 
     WeaponType primary_weapon_type_choice = WeaponType::DesertEagles;
     WeaponType secondary_weapon_type_choice = WeaponType::USSOCOM;
+    WeaponMenu weapon_menu;
+
+    WeaponType GetWeaponChoice(WeaponMenuSlot slot) const
+    {
+        return slot == WeaponMenuSlot::Primary ? primary_weapon_type_choice
+                                               : secondary_weapon_type_choice;
+    }
+    void SetWeaponChoice(WeaponMenuSlot slot, WeaponType weapon)
+    {
+        (slot == WeaponMenuSlot::Primary ? primary_weapon_type_choice
+                                         : secondary_weapon_type_choice) = weapon;
+    }
 
     bool kill_button_just_pressed = false;
 
