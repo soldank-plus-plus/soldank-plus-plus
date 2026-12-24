@@ -156,6 +156,14 @@ public:
         }
     }
 
+    // Ignores a held button until its next press.
+    void SuppressHeldButton(int button)
+    {
+        if (IsValidMouseButton(button)) {
+            suppressed_buttons_.at(button) = mouse_buttons_.at(button);
+        }
+    }
+
     void ResetFrame()
     {
         key_changes_.clear();

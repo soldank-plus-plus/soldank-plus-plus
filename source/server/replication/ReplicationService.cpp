@@ -85,6 +85,7 @@ public:
             };
             packet.weapon_count = static_cast<std::uint8_t>(soldier.weapons.size());
             packet.weapon_generation = soldier.weapon_generation;
+            packet.can_change_loadout = soldier.can_change_loadout;
             packet.weapon_config_hash =
               WeaponParametersFactory::GetConfigurationHash(state_manager.IsRealistic());
             for (std::size_t slot = 0; slot < packet.weapons.size(); ++slot) {

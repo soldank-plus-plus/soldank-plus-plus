@@ -14,6 +14,7 @@ import Shared.Core.Physics.SoldierPhysics;
 import Shared.Core.Physics.PhysicsEvents;
 import Shared.Core.Physics.Weapons.WeaponPhysics;
 import Shared.Core.Physics.Weapons.StationaryWeaponPhysics;
+import Shared.Core.State.Control;
 import Shared.Core.Types.WeaponType;
 import Shared.Core.Types.ItemType;
 import Shared.Core.Map.PMSEnums;
@@ -174,6 +175,8 @@ TEST(WeaponSimulationTest, HeldFireUsesExactReferenceIntervalAfterStartup)
             const auto& parameters = WeaponParametersFactory::GetParameters(kind, realistic);
             state->GetSoldier(1).GetActiveWeapon() = parameters;
             auto& soldier = state->GetSoldier(1);
+            // The weapon above is not a spawn choice, so it must not be replaced by one.
+            soldier.can_change_loadout = false;
             soldier.control.fire = true;
             soldier.control.mouse_aim_x = 1000;
             const unsigned int first_tick =
@@ -492,6 +495,67 @@ TEST(WeaponSimulationTest, RespawnCancelsOldThrowAndGivesFreshWeaponInstances)
     EXPECT_EQ(soldier.fired, 0);
     Step(*world, 1);
     EXPECT_EQ(soldier.GetActiveWeapon().GetWeaponParameters().kind, WeaponType::MP5);
+}
+
+TEST(WeaponSimulationTest, SpawnedSoldierChangesLoadoutUntilMoving)
+{
+    auto world = CreateWeaponWorld();
+    world->SpawnSoldier(1, glm::vec2{});
+    auto& soldier = world->GetStateManager()->GetSoldier(1);
+    const auto kind = [&](std::size_t slot) {
+        return soldier.weapons.at(slot).GetWeaponParameters().kind;
+    };
+    unsigned int tick = 0;
+    for (const auto primary : { WeaponType::MP5, WeaponType::Barrett }) {
+        world->UpdateWeaponChoices(1, primary, WeaponType::LAW);
+        Step(*world, tick++);
+        EXPECT_EQ(kind(0), primary);
+        EXPECT_EQ(kind(1), WeaponType::LAW);
+    }
+
+    soldier.control.left = true;
+    Step(*world, tick++);
+    soldier.control.left = false;
+    world->UpdateWeaponChoices(1, WeaponType::Ak74, WeaponType::Knife);
+    Step(*world, tick++);
+    EXPECT_EQ(kind(0), WeaponType::Barrett);
+    EXPECT_EQ(kind(1), WeaponType::LAW);
+
+    world->SpawnSoldier(1, glm::vec2{});
+    EXPECT_EQ(kind(0), WeaponType::Ak74);
+    EXPECT_EQ(kind(1), WeaponType::Knife);
+}
+
+TEST(WeaponSimulationTest, EveryActionEndsTheSpawnLoadoutChange)
+{
+    for (const auto action : { &Control::left,
+                               &Control::right,
+                               &Control::up,
+                               &Control::down,
+                               &Control::prone,
+                               &Control::jets,
+                               &Control::fire,
+                               &Control::throw_grenade,
+                               &Control::drop,
+                               &Control::reload }) {
+        auto world = CreateWeaponWorld();
+        world->SpawnSoldier(1, glm::vec2{});
+        auto& soldier = world->GetStateManager()->GetSoldier(1);
+        EXPECT_TRUE(soldier.can_change_loadout);
+        soldier.control.*action = true;
+        Step(*world, 0);
+        EXPECT_FALSE(soldier.can_change_loadout);
+    }
+}
+
+TEST(WeaponSimulationTest, SpawnLoadoutDoesNotReplaceAnotherWeaponSource)
+{
+    auto world = CreateWeaponWorld();
+    world->SpawnSoldier(1, glm::vec2{});
+    world->GetStateManager()->ChangeSoldierPrimaryWeapon(1, WeaponType::Minigun);
+    Step(*world, 0);
+    EXPECT_EQ(world->GetSoldier(1).GetActiveWeapon().GetWeaponParameters().kind,
+              WeaponType::Minigun);
 }
 
 TEST(WeaponSimulationTest, CeasefireExpiresBeforeFiringBecomesEligible)

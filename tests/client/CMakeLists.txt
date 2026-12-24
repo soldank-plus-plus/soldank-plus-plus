@@ -73,6 +73,9 @@ target_link_libraries(ShortcutTest PRIVATE client_lib)
 AddTestOptionsAndLibraries(ShortcutTest)
 add_test(NAME ShortcutTest COMMAND ShortcutTest)
 
+AddClientTestWithMapEditorData(WeaponMenuTest gameplay/WeaponMenuTest.cpp)
+target_link_libraries(WeaponMenuTest PRIVATE shared_lib_testing_framework)
+
 add_executable(InputApplicationTimelineTest networking/InputApplicationTimelineTest.cpp)
 target_link_libraries(InputApplicationTimelineTest PRIVATE client_lib)
 AddTestOptionsAndLibraries(InputApplicationTimelineTest)

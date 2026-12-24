@@ -212,6 +212,7 @@ public:
     const Soldier& GetSoldier(std::uint8_t soldier_id) const;
     const Soldier& CreateSoldier(std::optional<unsigned int> force_soldier_id);
     glm::vec2 SpawnSoldier(unsigned int soldier_id, std::optional<glm::vec2> spawn_position);
+    void UpdateSpawnLoadout(Soldier& soldier);
     void ForEachSoldier(
       const std::function<void(const Soldier& soldier)>& for_each_soldier_function) const;
     void ForSoldier(std::uint8_t soldier_id,
@@ -345,6 +346,8 @@ private:
         Weapon weapon(parameters, ammo, capacity);
         weapon.SetInstanceId(++soldier.weapon_generation);
         soldier.weapons.at(slot) = std::move(weapon);
+        // Weapons from pickups and bonuses must not be replaced by the spawn choice.
+        soldier.can_change_loadout = false;
     }
     Soldier& GetSoldierRef(std::uint8_t soldier_id);
     Item& GetItemRef(std::uint8_t item_id);
@@ -884,6 +887,7 @@ glm::vec2 StateManager::SpawnSoldier(unsigned int soldier_id,
     soldier.combat_bonus = CombatBonus::None;
     soldier.bonus_ticks = 0;
     soldier.active_weapon = 0;
+    soldier.can_change_loadout = true;
     RepositionSoldierSkeletonParts(soldier);
     if (HasAuthoritativeProjectiles()) {
         RemoveSoldierParachutes(soldier.id);
@@ -891,6 +895,29 @@ glm::vec2 StateManager::SpawnSoldier(unsigned int soldier_id,
     }
 
     return initial_player_position;
+}
+
+// Runs in every soldier tick on the server and in client prediction, so both sides agree.
+void StateManager::UpdateSpawnLoadout(Soldier& soldier)
+{
+    if (!soldier.can_change_loadout) {
+        return;
+    }
+    if (!soldier.IsAlive()) {
+        soldier.can_change_loadout = false;
+        return;
+    }
+    for (std::size_t slot = 0; slot < soldier.weapon_choices.size(); ++slot) {
+        const auto choice = soldier.weapon_choices.at(slot);
+        if (soldier.weapons.at(slot).GetWeaponParameters().kind != choice) {
+            EquipWeapon(soldier, slot, WeaponParametersFactory::GetParameters(choice, realistic_));
+        }
+    }
+    // Shooting, throwing and reloading also count, otherwise a new choice could refill ammo.
+    const auto& control = soldier.control;
+    soldier.can_change_loadout =
+      !(control.left || control.right || control.up || control.down || control.prone ||
+        control.jets || control.fire || control.throw_grenade || control.drop || control.reload);
 }
 
 void StateManager::ForEachSoldier(
