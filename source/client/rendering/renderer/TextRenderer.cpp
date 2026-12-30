@@ -47,7 +47,10 @@ public:
                 float y,
                 float scale,
                 glm::vec3 color,
-                glm::vec2 window_dimensions);
+                glm::vec2 window_dimensions,
+                float alpha = 1.0F);
+    // Unscaled width in pixels.
+    float GetWidth(const std::string& text) const;
 
 private:
     Shader shader_;
@@ -147,16 +150,29 @@ TextRenderer::~TextRenderer()
     }
 }
 
+float TextRenderer::GetWidth(const std::string& text) const
+{
+    float width = 0.0F;
+    for (const char symbol : text) {
+        if (const auto character = characters_.find(symbol); character != characters_.end()) {
+            width += static_cast<float>(character->second.advance >> 6U);
+        }
+    }
+    return width;
+}
+
 void TextRenderer::Render(std::string text,
                           float x,
                           float y,
                           float scale,
                           glm::vec3 color,
-                          glm::vec2 window_dimensions)
+                          glm::vec2 window_dimensions,
+                          float alpha)
 {
     // activate corresponding render state
     shader_.Use();
     shader_.SetVec3("textColor", color);
+    shader_.SetFloat("textAlpha", alpha);
     glm::mat4 projection = glm::ortho(0.0F, window_dimensions.x, 0.0F, window_dimensions.y);
     shader_.SetMatrix4("projection", projection);
 

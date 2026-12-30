@@ -95,6 +95,13 @@ public:
             CenterCameraOn(world_.GetSoldier(soldier_id));
         }
 
+        // Choices are plain settings, so open interface windows must not hold them back.
+        if (world_.GetSoldier(soldier_id).active) {
+            world_.UpdateWeaponChoices(soldier_id,
+                                       client_state_->primary_weapon_type_choice,
+                                       client_state_->secondary_weapon_type_choice);
+        }
+
         if (client_state_->chat.open || input_controller_.IsUiCaptured()) {
             world_.GetStateManager()->SoldierControlApply(
               soldier_id, [](const Soldier& /*soldier*/, Control& control) { control = {}; });
@@ -106,8 +113,8 @@ public:
         }
         UpdateRecoil(world_.GetSoldier(soldier_id));
         const PlatformInput& input = window_.GetPlatformInput();
-        glm::vec2 mouse_position = { input.GetX(), input.GetY() };
-        client_state_->input.mouse_screen_position = mouse_position;
+        client_state_->input.mouse_screen_position = { input.GetX(), input.GetY() };
+        glm::vec2 mouse_position = input_controller_.GetAimCursorPosition();
 
         float ratio_x = client_state_->input.window_width / client_state_->camera.view.GetWidth();
         float ratio_y = client_state_->input.window_height / client_state_->camera.view.GetHeight();
@@ -137,9 +144,6 @@ public:
                 player.ApplyTeamShirtColor();
             });
         }
-        world_.UpdateWeaponChoices(soldier_id,
-                                   client_state_->primary_weapon_type_choice,
-                                   client_state_->secondary_weapon_type_choice);
         UpdatePlayerCamera(soldier, mouse_position);
         world_.GetStateManager()->ChangeSoldierMouseMapPosition(
           soldier_id, input_controller_.GetMouseMapPosition());
@@ -210,7 +214,7 @@ private:
             previous.instance_id == current.instance_id &&
             previous.realistic == current.realistic &&
             IsSerialNumberNewer(current.shot_sequence, previous.shot_sequence)) {
-            const auto& input = window_.GetPlatformInput();
+            const auto aim_cursor = input_controller_.GetAimCursorPosition();
             const glm::vec2 scale(
               client_state_->input.window_width / client_state_->camera.view.GetWidth(),
               client_state_->input.window_height / client_state_->camera.view.GetHeight());
@@ -221,9 +225,9 @@ private:
                glm::vec2(soldier.particle.position.x - client_state_->camera.position.x,
                          soldier.particle.position.y + client_state_->camera.position.y)) *
               scale;
-            const glm::vec2 cursor(input.GetX(), client_state_->input.window_height - input.GetY());
+            const glm::vec2 cursor(aim_cursor.x, client_state_->input.window_height - aim_cursor.y);
             const auto result = ApplyWeaponRecoil(soldier, player, cursor);
-            window_.SetCursorScreenPosition(
+            input_controller_.SetAimCursorPosition(
               { result.x, client_state_->input.window_height - result.y });
         }
         if (!recoil_initialized_ || previous.kind != current.kind ||
@@ -260,10 +264,11 @@ private:
                                                        ControlActionType::UseJets,
                                                        input.Button(GLFW_MOUSE_BUTTON_RIGHT) ||
                                                          input.Key(GLFW_KEY_K));
-        state_manager->ChangeSoldierControlActionState(soldier_id,
-                                                       ControlActionType::Fire,
-                                                       input.Button(GLFW_MOUSE_BUTTON_LEFT) ||
-                                                         input.Key(GLFW_KEY_I));
+        // The left button belongs to the weapon menu while it is visible.
+        const bool mouse_fire =
+          input.Button(GLFW_MOUSE_BUTTON_LEFT) && !client_state_->weapon_menu.IsVisible();
+        state_manager->ChangeSoldierControlActionState(
+          soldier_id, ControlActionType::Fire, mouse_fire || input.Key(GLFW_KEY_I));
 
         state_manager->SoldierControlApply(
           soldier_id, [this](const Soldier& soldier, Control& control) {

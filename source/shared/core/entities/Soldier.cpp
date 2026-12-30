@@ -125,6 +125,7 @@ struct Soldier
         active = false;
         dead_meat = true;
         weapon_choices = { WeaponType::DesertEagles, WeaponType::Knife };
+        can_change_loadout = false;
         active_weapon = 0;
         style = 0;
         num = 1;
@@ -351,6 +352,8 @@ struct Soldier
     std::uint8_t active_weapon{};
     std::vector<Weapon> weapons;
     std::array<WeaponType, 2> weapon_choices{};
+    // True from a spawn until the soldier moves or acts. New choices are equipped at once.
+    bool can_change_loadout{};
     std::uint8_t fired{};
     Particle particle;
     CombatBonus combat_bonus{ CombatBonus::None };
@@ -403,6 +406,7 @@ public:
         , grenade_can_throw_(soldier.grenade_can_throw)
         , active_weapon_(soldier.active_weapon)
         , weapon_generation_(soldier.weapon_generation)
+        , can_change_loadout_(soldier.can_change_loadout)
         , hit_spray_(soldier.hit_spray)
         , mounted_weapon_(soldier.mounted_weapon)
         , combat_bonus_(soldier.combat_bonus)
@@ -450,6 +454,7 @@ public:
     std::int16_t GetMountedWeapon() const { return mounted_weapon_; }
     std::uint16_t GetHitSpray() const { return hit_spray_; }
     std::uint32_t GetWeaponGeneration() const { return weapon_generation_; }
+    bool CanChangeLoadout() const { return can_change_loadout_; }
     std::uint8_t GetActiveWeapon() const { return active_weapon_; }
     const std::vector<WeaponState>& GetWeapons() const { return weapons_; }
 
@@ -621,6 +626,7 @@ private:
     bool grenade_can_throw_;
     std::uint8_t active_weapon_;
     std::uint32_t weapon_generation_;
+    bool can_change_loadout_{};
     std::uint16_t hit_spray_;
     std::int16_t mounted_weapon_;
     CombatBonus combat_bonus_;

@@ -43,6 +43,10 @@ constexpr const char* const CIRCLE_FRAGMENT_SHADER_SOURCE =
 #include "Circle.fs"
   ;
 
+constexpr const char* const RADIAL_SECTOR_FRAGMENT_SHADER_SOURCE =
+#include "RadialSector.fs"
+  ;
+
 constexpr const char* const FONT_VERTEX_SHADER_SOURCE =
 #include "Font.vs"
   ;

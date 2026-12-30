@@ -62,6 +62,7 @@ set(client_lib_modules
     editor/PlayTestSession.cpp
     gameplay/GameSession.cpp
     gameplay/PlayerController.cpp
+    gameplay/WeaponMenu.cpp
     gameplay/WeaponRecoil.cpp
 
     map_editor/MapEditor.cpp
@@ -135,6 +136,8 @@ set(client_lib_modules
     rendering/renderer/interface/HudSpriteRenderer.cpp
     rendering/renderer/interface/GameHudRenderer.cpp
     rendering/renderer/interface/ImGuiThemes.cpp
+    rendering/renderer/interface/WeaponMenuAnimation.cpp
+    rendering/renderer/interface/WeaponMenuRenderer.cpp
     rendering/renderer/interface/debug/DebugUI.cpp
     rendering/renderer/interface/map_editor/MapEditorScene.cpp
     rendering/renderer/interface/map_editor/MapEditorState.cpp

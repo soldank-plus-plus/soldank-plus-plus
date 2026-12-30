@@ -295,6 +295,9 @@ public:
             if (!restored_weapons.empty()) {
                 soldier.weapons = restored_weapons;
                 soldier.weapon_generation = soldier_state_packet.weapon_generation;
+                // The choices of other players are unknown here, so only the server equips them.
+                soldier.can_change_loadout =
+                  is_soldier_id_me && soldier_state_packet.can_change_loadout;
                 soldier.grenade_can_throw = soldier_state_packet.grenade_can_throw;
                 soldier.hit_spray = soldier_state_packet.hit_spray;
                 soldier.mounted_weapon = soldier_state_packet.mounted_weapon;
@@ -428,6 +431,7 @@ private:
                 return false;
             }
             if (predicted.GetWeaponGeneration() != packet.weapon_generation ||
+                predicted.CanChangeLoadout() != packet.can_change_loadout ||
                 predicted.GetHitSpray() != packet.hit_spray ||
                 predicted.GetMountedWeapon() != packet.mounted_weapon ||
                 predicted.GetCombatBonus() != packet.combat_bonus ||

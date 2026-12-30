@@ -27,6 +27,7 @@ import SoldierRenderer;
 import CursorRenderer;
 import TextRenderer;
 import GameHudRenderer;
+import WeaponMenuRenderer;
 import RectangleRenderer;
 import BulletRenderer;
 import WeaponVisualEffects;
@@ -103,6 +104,7 @@ private:
     SoldierRenderer soldier_renderer_;
     CursorRenderer cursor_renderer_;
     GameHudRenderer game_hud_renderer_;
+    WeaponMenuRenderer weapon_menu_renderer_;
     RectangleRenderer rectangle_renderer_;
     BulletRenderer bullet_renderer_;
     LineRenderer line_renderer_;
@@ -150,6 +152,7 @@ void Scene::RenderGame(const StateManager& game_state_manager,
 {
     RenderWorld(game_state_manager, client_state, frame_percent);
     game_hud_renderer_.Render(game_state_manager, client_state);
+    weapon_menu_renderer_.Render(client_state, game_state_manager.IsRealistic());
     RenderDebugMouseAim(game_state_manager, client_state);
     RenderDebugOverlay(game_state_manager, client_state, frame_percent, fps);
 }

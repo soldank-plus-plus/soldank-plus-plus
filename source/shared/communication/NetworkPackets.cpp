@@ -120,6 +120,7 @@ struct SoldierStatePacket
     std::uint8_t active_weapon;
     std::uint8_t weapon_count{};
     std::uint32_t weapon_generation{};
+    bool can_change_loadout{};
     std::uint64_t weapon_config_hash{};
     std::array<WeaponState, 3> weapons{};
     bool grenade_can_throw{};

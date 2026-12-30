@@ -933,6 +933,100 @@ TEST(FullClientServerReconciliationTest, WeaponAmmoAndReloadConvergeUnderChangin
               0.15F);
 }
 
+TEST(FullClientServerReconciliationTest, SpawnLoadoutChangesConvergeWithoutFlickering)
+{
+    constexpr std::uint8_t PLAYER_ID = 1;
+    const auto map =
+      SoldankTesting::MapBuilder::Empty()
+        ->AddPolygon(
+          { -4000.0F, 0.0F }, { 4000.0F, 0.0F }, { 4000.0F, 60.0F }, PMSPolygonType::Normal)
+        ->AddPolygon(
+          { -4000.0F, 0.0F }, { 4000.0F, 60.0F }, { -4000.0F, 60.0F }, PMSPolygonType::Normal)
+        ->Build();
+    auto client_world = std::make_shared<World>();
+    auto server_world = std::make_shared<World>();
+    const std::vector<std::pair<unsigned int, glm::vec2>> positions{ { PLAYER_ID,
+                                                                       { 0.0F, -34.0F } } };
+    InitializeWorld(*client_world, *map, positions);
+    InitializeWorld(*server_world, *map, positions);
+    client_world->GetStateManager()->SetAuthoritativeProjectiles(false);
+    auto client_state = std::make_shared<ClientState>();
+    client_state->client_soldier_id = PLAYER_ID;
+    client_state->network.server_reconciliation = true;
+    client_state->network.client_side_prediction = true;
+    auto bridge = std::make_shared<DeterministicNetworkBridge>(
+      std::vector<LatencyPhase>{ { 0, 77 }, { 150, 280 } });
+    auto endpoint = bridge->CreateClientEndpoint(PLAYER_ID);
+    auto server = std::static_pointer_cast<IGameServer>(bridge);
+    PlayerSessionManager sessions;
+    ServerCommandQueues queues;
+    auto server_dispatcher =
+      std::make_shared<NetworkEventDispatcher>(std::vector<std::shared_ptr<INetworkEventHandler>>{
+        std::make_shared<SoldierInputNetworkEventHandler>(server, sessions, queues) });
+    auto client_dispatcher =
+      std::make_shared<NetworkEventDispatcher>(std::vector<std::shared_ptr<INetworkEventHandler>>{
+        std::make_shared<WorldSnapshotNetworkEventHandler>(client_world, client_state) });
+    NetworkClientSession client_session(*endpoint, client_dispatcher, *client_world, *client_state);
+    ReplicationService replication(*bridge, sessions);
+
+    const auto primary = [](const World& world) {
+        return world.GetSoldier(PLAYER_ID).weapons.at(0).GetWeaponParameters().kind;
+    };
+    std::vector<WeaponType> seen_by_client{ primary(*client_world) };
+    for (std::uint64_t step = 0; step < 600; ++step) {
+        bridge->SetCurrentStep(step);
+        client_state->network.target_input_delay_ticks =
+          std::max(client_state->network.target_input_delay_ticks,
+                   CalculateInputDelayTicks(bridge->GetCurrentRoundTripTime()));
+        bridge->DeliverMessagesToServer(server_dispatcher);
+        auto state = server_world->GetStateManager();
+        const auto tick = state->GetGameTick();
+        const auto inputs = queues.SelectPlayerInputsForSimulation(tick);
+        const std::vector<SimulationCommand> commands;
+        static_cast<void>(
+          server_world->Tick({ .tick = tick, .player_inputs = inputs, .commands = commands }));
+        for (const auto& input : inputs) {
+            sessions.MarkInputApplied(input.soldier_id, input.input_sequence_id);
+        }
+        replication.BroadcastTick(*state);
+        state->SetGameTick(tick + 1);
+
+        client_session.UpdateBeforeWorldTick();
+        // The soldier moves at step 350, so only the last choice has to wait for a respawn.
+        auto choice = WeaponType::DesertEagles;
+        if (step >= 100) {
+            choice = WeaponType::MP5;
+        }
+        if (step >= 250) {
+            choice = WeaponType::Barrett;
+        }
+        if (step >= 400) {
+            choice = WeaponType::Ak74;
+        }
+        client_world->UpdateWeaponChoices(PLAYER_ID, choice, WeaponType::LAW);
+        client_world->GetStateManager()->TransformSoldier(PLAYER_ID, [&](Soldier& soldier) {
+            soldier.control.left = step >= 350 && step < 360;
+        });
+        client_session.SendSoldierInput(PLAYER_ID, { 1000.0F, -100.0F });
+        TickWorldWithNoInput(*client_world, client_world->GetStateManager()->GetGameTick());
+        client_session.StorePredictedSoldierSnapshot(PLAYER_ID);
+        if (primary(*client_world) != seen_by_client.back()) {
+            seen_by_client.push_back(primary(*client_world));
+        }
+    }
+
+    EXPECT_EQ(bridge->GetDispatchFailureCount(), 0U);
+    EXPECT_EQ(seen_by_client,
+              (std::vector{ WeaponType::DesertEagles, WeaponType::MP5, WeaponType::Barrett }));
+    for (std::size_t slot = 0; slot < 2; ++slot) {
+        EXPECT_EQ(server_world->GetSoldier(PLAYER_ID).weapons.at(slot).GetState(),
+                  client_world->GetSoldier(PLAYER_ID).weapons.at(slot).GetState());
+    }
+    EXPECT_EQ(primary(*server_world), WeaponType::Barrett);
+    EXPECT_FALSE(server_world->GetSoldier(PLAYER_ID).can_change_loadout);
+    EXPECT_FALSE(client_world->GetSoldier(PLAYER_ID).can_change_loadout);
+}
+
 TEST(FullClientServerReconciliationTest, OneSnapshotReplicatesSoldiersAndItemsWithEventDrivenProjectiles)
 {
     class CapturingNetworkHost final : public IServerNetworkHost
